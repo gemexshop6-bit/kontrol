@@ -1,0 +1,1065 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الكنترول - محاكاة تصحيح الثانوية العامة</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1b2a4a; --red:#c0392b; --red2:#e74c3c; --paper:#fdfbf3; --line:#cfe0f4;
+  --bg:#16192b; --bg2:#1f2338; --card:#262b45; --txt:#eef0fa; --mut:#9aa3c7;
+  --gold:#f1c40f; --green:#27ae60; --blue:#2980b9;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;border:none}
+.hidden{display:none!important}
+.scr{display:none;min-height:100vh;min-height:100dvh;flex-direction:column}
+.scr.active{display:flex}
+svg.bic{width:18px;height:18px;vertical-align:-3px}
+
+/* ===== أزرار ===== */
+.btn{background:var(--blue);color:#fff;font-weight:700;font-size:16px;padding:12px 22px;border-radius:12px;transition:transform .08s,box-shadow .2s;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.btn:active{transform:scale(.96)}
+.btn.big{font-size:19px;padding:15px 34px;border-radius:14px}
+.btn.ghost{background:transparent;border:2px solid #3a4166;color:var(--mut)}
+.btn.danger{background:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.mini-btn{background:#343b5e;color:#fff;border-radius:9px;padding:7px 12px;font-weight:700;font-size:13px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red2);vertical-align:top;margin-inline-start:3px;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* ===== الرئيسية ===== */
+.home-bg{position:fixed;inset:0;background:
+  radial-gradient(ellipse at 70% 15%,rgba(192,57,43,.14),transparent 55%),
+  radial-gradient(ellipse at 20% 85%,rgba(41,128,185,.15),transparent 55%),
+  repeating-linear-gradient(0deg,transparent 0 46px,rgba(255,255,255,.022) 46px 47px);}
+.home-in{position:relative;margin:auto;text-align:center;padding:30px 20px;max-width:520px}
+.home-logo{width:110px;height:110px;color:var(--red2);filter:drop-shadow(0 6px 18px rgba(231,76,60,.35));animation:spin-in 1s ease}
+@keyframes spin-in{from{transform:rotate(-160deg) scale(.4);opacity:0}}
+.home-title{font-size:56px;font-weight:900;letter-spacing:1px;margin-top:6px}
+.home-sub{color:var(--gold);font-weight:700;margin:2px 0 18px}
+.home-flavor{color:var(--mut);line-height:1.9;margin-bottom:26px}
+.home-in .btn{display:block;width:100%;margin:10px 0}
+.home-best{color:var(--gold);font-size:14px;margin-top:14px;min-height:20px}
+.home-note{color:#6b7398;font-size:11.5px;line-height:1.8;margin-top:26px}
+
+/* ===== شريط علوي ===== */
+.topbar{display:flex;flex-wrap:wrap;gap:8px;background:var(--bg2);padding:10px 12px;border-bottom:2px solid #2c3252;position:sticky;top:0;z-index:5}
+.tb-cell{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:10px;padding:6px 12px;flex:1;min-width:100px}
+.tb-cell svg{width:22px;height:22px;color:var(--gold)}
+.tb-cell b{display:block;font-size:15px;line-height:1.2}
+.tb-cell small{color:var(--mut);font-size:10.5px}
+.rank-cell{flex:2}
+#d-rank{color:var(--gold)}
+
+/* ===== لوحة الكنترول ===== */
+.day-body{max-width:640px;width:100%;margin:0 auto;padding:18px 14px;display:flex;flex-direction:column;gap:16px;flex:1}
+.board{background:linear-gradient(160deg,#2a3050,#232842);border:2px solid #39406a;border-radius:16px;padding:18px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.board h2{font-size:19px;margin-bottom:12px;color:var(--gold)}
+.board-row{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px dashed #39406a;font-size:15px}
+.board-row:last-child{border:none}
+.board-row b{font-size:16px}
+.warns{color:var(--red2)}
+.energy{width:46%;height:14px;background:#171b30;border-radius:8px;overflow:hidden;border:1px solid #39406a}
+.energy-fill{height:100%;width:100%;background:linear-gradient(90deg,#8e44ad,#2980b9);transition:width .4s}
+.day-actions{display:flex;flex-direction:column;gap:10px}
+.day-actions .btn{width:100%}
+
+/* ===== ورقة الامتحان ===== */
+.paper-bar{display:flex;align-items:center;gap:10px;background:var(--bg2);padding:8px 12px;border-bottom:2px solid #2c3252;position:sticky;top:0;z-index:5}
+.pb-item{display:flex;align-items:center;gap:8px}
+.pb-item svg{width:20px;height:20px;color:var(--gold)}
+.pb-item:nth-child(2){flex:1;text-align:center;font-weight:700;color:var(--mut);font-size:13px}
+.timer{width:130px;height:10px;background:#171b30;border-radius:6px;overflow:hidden;border:1px solid #39406a}
+#timer-fill{height:100%;width:100%;background:var(--green);transition:width .25s linear}
+.paper-wrap{flex:1;display:flex;gap:14px;padding:14px;max-width:1060px;width:100%;margin:0 auto;align-items:flex-start}
+.paper{flex:1;position:relative;background:var(--paper);color:var(--ink);border-radius:4px;min-height:70vh;
+  box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 60px rgba(180,160,110,.12);
+  background-image:repeating-linear-gradient(0deg,transparent 0 30px,var(--line) 30px 31px),linear-gradient(90deg,transparent 56px,rgba(231,76,60,.35) 56px 57.5px,transparent 57.5px);
+  padding:18px 20px 60px 78px;}
+.paper-head{display:flex;justify-content:space-between;gap:10px;border-bottom:3px double var(--ink);padding-bottom:10px;margin-bottom:14px;background:var(--paper);position:relative;z-index:1}
+.ph-right{display:flex;flex-direction:column;font-size:12px}
+.ph-right b{font-size:14px}
+.ph-left{text-align:left;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.ph-subject{font-weight:900;font-size:17px;color:var(--red)}
+.ph-meta{font-size:12px}
+.barcode{width:110px;height:24px}
+.q-block{position:relative;margin:0 0 20px;padding:6px 6px 10px;background:transparent}
+.q-head{display:flex;gap:8px;align-items:baseline;font-weight:700;font-size:14.5px}
+.q-head .q-num{background:var(--ink);color:#fff;border-radius:6px;padding:0 8px;font-size:12.5px}
+.q-text{flex:1}
+.q-ans{font-family:'Aref Ruqaa',serif;font-size:19px;line-height:31px;color:#243b8f;margin-top:4px;padding-inline-start:6px}
+.q-ans.messy{transform:rotate(-.4deg)}
+.q-ans .st{text-decoration:line-through;text-decoration-color:#243b8f;opacity:.55}
+.q-ans .arrow{color:#243b8f;font-family:'Cairo'}
+.q-ans.blank-ans{color:#8a90b8;font-style:italic}
+.model-line{font-family:'Amiri',serif;font-size:14.5px;color:#0e6e38;background:#eef7ee;border:1px dashed #9fd6ae;border-radius:8px;padding:6px 10px;margin-top:6px}
+.model-line b{color:#0a5c2d}
+.marks{position:absolute;left:-70px;top:0;width:62px;display:flex;flex-direction:column;gap:4px;background:transparent}
+.marks-title{font-size:10px;color:#7a7f9a;text-align:center;font-family:'Cairo'}
+.mbtn{width:100%;background:#fff;border:1.5px solid #b9c2dd;border-radius:8px;padding:2px 0;font-size:14px;font-weight:900;color:var(--ink);font-family:'Cairo'}
+.mbtn:hover{border-color:var(--red)}
+.mbtn.sel{background:var(--red);color:#fff;border-color:var(--red);transform:scale(1.06)}
+.marks .given{font-family:'Aref Ruqaa',serif;color:var(--red);font-size:21px;text-align:center;min-height:24px}
+.paper-foot{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:11.5px;color:#7d8496;border-top:1.5px solid var(--ink);padding-top:6px;margin:0 20px}
+.stamp-box{position:absolute;bottom:64px;left:36px;width:190px;height:190px;color:rgba(192,57,43,.82);transform:rotate(-14deg);pointer-events:none;z-index:3;mix-blend-mode:multiply;filter:blur(.35px)}
+.stamp-svg{width:100%;height:100%;animation:stamp-in .35s cubic-bezier(.2,2.4,.4,1)}
+@keyframes stamp-in{from{transform:scale(2.6);opacity:0}}
+.paper.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+
+.model-book{width:290px;flex-shrink:0;background:#f7f2df;color:#3a3325;border-radius:10px;padding:14px;border:2px solid #d8ce9e;box-shadow:0 8px 22px rgba(0,0,0,.4);position:sticky;top:64px;max-height:calc(100vh - 90px);overflow:auto}
+.model-book h3{font-size:15px;border-bottom:2px solid #d8ce9e;padding-bottom:8px;margin-bottom:8px}
+.m-item{margin-bottom:12px}
+.m-item .m-q{font-size:12px;font-weight:700;color:#7a6b35}
+.m-item .m-a{font-family:'Amiri',serif;font-size:15px}
+.paper-actions{padding:12px;display:flex;justify-content:center}
+@media(max-width:860px){
+  .paper-wrap{flex-direction:column}
+  .model-book{width:100%;position:static;max-height:220px}
+  .marks{position:static;width:100%;flex-direction:row;flex-wrap:wrap;margin-top:6px;justify-content:flex-start}
+  .marks .mbtn{width:42px}
+  .marks .given{width:42px}
+  .paper{padding:14px 12px 56px 12px;background-image:repeating-linear-gradient(0deg,transparent 0 30px,var(--line) 30px 31px)}
+}
+
+/* ===== الموبايل ===== */
+#scr-phone{align-items:center;justify-content:center;padding:14px;background:radial-gradient(ellipse at 50% 0%,#232a4a,#12142a)}
+.phone-frame{width:min(430px,100%);height:min(92vh,860px);background:#0e1020;border:4px solid #3a3f55;border-radius:34px;display:flex;flex-direction:column;overflow:hidden;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.phone-notch{width:130px;height:22px;background:#3a3f55;border-radius:0 0 14px 14px;margin:0 auto;flex-shrink:0}
+.app-head{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid #23263f}
+.app-name{font-weight:900;font-size:20px;color:#5ea0ff}
+.app-tabs{display:flex;gap:6px}
+.tab{background:transparent;color:#8a90b8;padding:6px 12px;border-radius:9px}
+.tab svg{width:20px;height:20px}
+.tab.active{background:#1d2138;color:#5ea0ff}
+.trend-bar{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid #23263f;scrollbar-width:none}
+.trend{white-space:nowrap;background:#1a1e33;color:#8fb5ff;font-size:12px;border-radius:20px;padding:4px 12px;border:1px solid #2a3052}
+.app-body{flex:1;overflow-y:auto}
+.tab-page{display:none}
+.tab-page.active{display:block}
+.composer{border-bottom:1px solid #23263f;padding:10px 12px}
+.composer-row{display:flex;gap:8px;align-items:center}
+.composer input{flex:1;background:#1a1e33;border:1px solid #2a3052;color:#fff;border-radius:20px;padding:9px 14px;font-family:inherit;font-size:14px}
+.composer-hint{font-size:10.5px;color:#5d648a;margin-top:6px}
+.avatar{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:15px}
+.avatar.big{width:64px;height:64px;font-size:24px}
+.post{border-bottom:1px solid #23263f;padding:12px}
+.post-head{display:flex;gap:10px;align-items:center}
+.post-head .pn{font-weight:700;font-size:14px}
+.post-head .ph2{color:#5d648a;font-size:11.5px}
+.post-body{font-size:14.5px;line-height:1.8;margin:8px 0}
+.post-body .tag{color:#5ea0ff}
+.post-img{margin:6px 0;border-radius:12px;overflow:hidden;border:1px solid #2a3052}
+.post-img svg{width:100%;display:block}
+.post-acts{display:flex;gap:4px;margin-top:4px}
+.pact{display:flex;align-items:center;gap:5px;background:transparent;color:#8a90b8;font-size:12.5px;padding:5px 10px;border-radius:8px;font-family:inherit}
+.pact svg{width:17px;height:17px}
+.pact.on{color:#e74c3c}
+.pact.on.b{color:#5ea0ff}
+.pact small{font-weight:700}
+.comments{margin-top:8px;background:#14172a;border-radius:12px;padding:8px 10px;display:none}
+.comments.open{display:block}
+.cmt{padding:5px 0;border-bottom:1px dashed #23263f;font-size:12.5px}
+.cmt:last-child{border:none}
+.cmt b{color:#8fb5ff;margin-inline-end:6px}
+.notif{display:flex;gap:10px;padding:12px;border-bottom:1px solid #23263f;font-size:13.5px;align-items:center}
+.notif svg{width:22px;height:22px;color:#5ea0ff;flex-shrink:0}
+.notif time{color:#5d648a;font-size:11px;display:block}
+.me-card{text-align:center;padding:22px 12px;border-bottom:1px solid #23263f}
+.me-card h3{margin-top:8px}
+.me-bio{color:#8a90b8;font-size:13px;margin:4px 0 12px}
+.me-stats{display:flex;justify-content:center;gap:40px}
+.me-stats b{display:block;font-size:19px}
+.me-stats small{color:#5d648a}
+#phone-close{margin:8px;border-radius:0 0 28px 28px}
+
+/* ===== ملخص اليوم ===== */
+#scr-summary{align-items:center;justify-content:center;padding:20px}
+.sum-card{background:var(--card);border-radius:18px;padding:26px;max-width:480px;width:100%;position:relative;box-shadow:0 14px 40px rgba(0,0,0,.5);border:2px solid #39406a}
+.sum-card h2{text-align:center;color:var(--gold);margin-bottom:8px}
+.sum-stamp{width:130px;height:130px;color:rgba(192,57,43,.55);position:absolute;top:-38px;left:-24px;transform:rotate(-16deg);mix-blend-mode:screen}
+.sum-rows{margin:16px 0}
+.sum-row{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px dashed #39406a;font-size:15px}
+.sum-row b{color:#fff}
+.sum-row .up{color:var(--green)}
+.sum-row .dn{color:var(--red2)}
+.sum-card .btn{width:100%}
+
+/* ===== مودال ===== */
+.modal{position:fixed;inset:0;background:rgba(8,10,20,.78);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;backdrop-filter:blur(3px)}
+.modal-card{background:var(--card);border:2px solid #39406a;border-radius:18px;padding:22px;max-width:460px;width:100%;max-height:86vh;overflow-y:auto;animation:pop .25s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.modal-card h3{color:var(--gold);margin-bottom:10px;font-size:18px}
+.modal-card p{line-height:1.9;font-size:14.5px;margin-bottom:8px}
+.modal-card .btn{width:100%;margin-top:12px}
+.res-q{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;margin:6px 0;font-size:14px;background:#1d2138}
+.res-q .ok{color:var(--green);font-weight:900}
+.res-q .bad{color:var(--red2);font-weight:900}
+.res-q .mid{color:var(--gold);font-weight:900}
+.evt-emoji{font-size:40px;text-align:center;display:block;margin-bottom:6px}
+.evt-emoji svg{width:46px;height:46px;margin:0 auto}
+
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-stamp" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="5"/>
+      <circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" stroke-width="2.5"/>
+      <circle cx="100" cy="100" r="46" fill="none" stroke="currentColor" stroke-width="2.5"/>
+      <path id="stamp-arc" d="M 100 100 m -63 0 a 63 63 0 1 1 126 0 a 63 63 0 1 1 -126 0" fill="none"/>
+      <text font-size="14.5" font-weight="700" fill="currentColor" letter-spacing="1">
+        <textPath href="#stamp-arc" startOffset="2%">كنترول الثانوية العامة ★ جمهورية مصر العربية ★ </textPath>
+      </text>
+      <text x="100" y="94" text-anchor="middle" font-size="17" font-weight="900" fill="currentColor">تم التصحيح</text>
+      <text x="100" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" class="stamp-sub">لجنة النظام والمراقبة</text>
+    </symbol>
+    <symbol id="i-logo" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="6"/>
+      <circle cx="60" cy="60" r="38" fill="none" stroke="currentColor" stroke-width="3"/>
+      <path d="M42 62 L56 76 L82 44" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="16.5" text-anchor="middle" font-size="11" font-weight="900" fill="currentColor">ج</text></symbol>
+    <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M4 9 h13 v6 a4 4 0 0 1 -4 4 h-5 a4 4 0 0 1 -4 -4 z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 10 h2.5 a2.5 2.5 0 0 1 0 5 H17" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 5.5 c0 -1.4 1.6 -1.4 1.6 -2.8 M11 5.5 c0 -1.4 1.6 -1.4 1.6 -2.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="10.5" y1="18.5" x2="13.5" y2="18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6.5 V12 L16 14.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 L22 20 H2 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><line x1="12" y1="9.5" x2="12" y2="14.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5 L15 9 L22 9.6 L16.8 14.2 L18.4 21.2 L12 17.4 L5.6 21.2 L7.2 14.2 L2 9.6 L9 9 Z" fill="currentColor"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2 h8 l4 4 v16 H6 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2 v4 h4" fill="none" stroke="currentColor" stroke-width="2"/><line x1="9" y1="11" x2="15" y2="11" stroke="currentColor" stroke-width="1.6"/><line x1="9" y1="14.5" x2="15" y2="14.5" stroke="currentColor" stroke-width="1.6"/><line x1="9" y1="18" x2="13" y2="18" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-like" viewBox="0 0 24 24"><path d="M7 22 V10 M7 10 L12 2 c1.4 0 2 1 1.7 2.3 L13 9 h7 a2.2 2.2 0 0 1 2.2 2.6 l-1.6 8 A2.4 2.4 0 0 1 18.2 22 H7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-love" viewBox="0 0 24 24"><path d="M12 21 C5 15 2.5 10.5 4.5 7 C6 4.4 9.6 4.3 12 7.6 C14.4 4.3 18 4.4 19.5 7 C21.5 10.5 19 15 12 21 Z" fill="currentColor"/></symbol>
+    <symbol id="i-haha" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 13.5 c1.2 2.4 2.8 3.5 4.5 3.5 s3.3 -1.1 4.5 -3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 9.5 l2.2 1.2 L7 11.9 M17 9.5 l-2.2 1.2 L17 11.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sad" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 16.2 c1 -1.8 2.4 -2.6 4 -2.6 s3 0.8 4 2.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8.6" cy="9.6" r="1.2" fill="currentColor"/><circle cx="15.4" cy="9.6" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-angry" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 16.5 c1 -1.8 2.4 -2.6 4 -2.6 s3 0.8 4 2.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6.8 8.2 l3.2 1.6 M17.2 8.2 L14 9.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24"><path d="M21 12 a8.5 8.5 0 0 1 -8.5 8.5 c-1.6 0 -3.1 -.4 -4.4 -1.2 L3 21 l1.7 -4.7 A8.5 8.5 0 1 1 21 12 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M13 5.5 L20 11.5 L13 17.5 v-3.8 C7 13.7 4.5 16 3 19 c0 -6.5 3.5 -10.5 10 -11 z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9.5 a6 6 0 1 0 -12 0 c0 5.5 -2 6.5 -2 6.5 h16 s-2 -1 -2 -6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 19.5 a2.2 2.2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 L12 3.5 L20.5 11 M5.5 9.5 V20.5 H18.5 V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21 c0 -4.4 3.6 -7.5 8 -7.5 s8 3.1 8 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 L3 10.5 l7.5 2.8 L13.5 21 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<!-- ===== الرئيسية ===== -->
+<section id="scr-home" class="scr active">
+  <div class="home-bg"></div>
+  <div class="home-in">
+    <svg class="home-logo"><use href="#i-logo"/></svg>
+    <h1 class="home-title">الكنترول</h1>
+    <p class="home-sub">محاكاة تصحيح امتحانات الثانوية العامة</p>
+    <p class="home-flavor">قهوتك في إيدك، والقلم الأحمر في إيدك التانية،<br>وقدامك أوراق مصير دفعة كاملة.</p>
+    <button id="btn-start" class="btn big">ابدأ الشغل</button>
+    <button id="btn-continue" class="btn big ghost hidden">كمّل من يوم <span id="cont-day"></span></button>
+    <p class="home-best" id="home-best"></p>
+    <p class="home-note">اللعبة بتشتغل على جهازك بس، ومفيش تسجيل ولا بيانات شخصية.<br>عداد زيارات مجهول بس عشان نعرف اللعبة شغالة.</p>
+  </div>
+</section>
+
+<!-- ===== لوحة الكنترول ===== -->
+<section id="scr-day" class="scr">
+  <header class="topbar">
+    <div class="tb-cell"><svg><use href="#i-doc"/></svg><div><b id="d-day">يوم 1</b><small>من أيام التصحيح</small></div></div>
+    <div class="tb-cell"><svg><use href="#i-coin"/></svg><div><b id="d-money">0</b><small>جنيه بدل تصحيح</small></div></div>
+    <div class="tb-cell"><svg><use href="#i-star"/></svg><div><b id="d-acc">--%</b><small>دقتك العامة</small></div></div>
+    <div class="tb-cell rank-cell"><div><b id="d-rank">مصحح تحت التجربة</b><small id="d-rankprog"></small></div></div>
+  </header>
+  <div class="day-body">
+    <div class="board">
+      <h2>لوحة الكنترول</h2>
+      <div class="board-row"><span>الأوراق المتبقية النهارده</span><b id="d-quota">8</b></div>
+      <div class="board-row"><span>الأوراق اللي خلصت</span><b id="d-done">0</b></div>
+      <div class="board-row"><span>المواد الشغالة معاك</span><b id="d-subs"></b></div>
+      <div class="board-row energy-row">
+        <span>طاقتك (القهوة)</span>
+        <div class="energy"><div id="d-energy" class="energy-fill"></div></div>
+      </div>
+      <div class="board-row"><span>تنبيهات من رئيس الكنترول</span><b id="d-warns" class="warns">0 / 3</b></div>
+    </div>
+    <div class="day-actions">
+      <button id="btn-paper" class="btn big">استلم الورقة الجاية</button>
+      <button id="btn-coffee" class="btn"><svg class="bic"><use href="#i-coffee"/></svg> اشرب قهوة <span id="coffee-left"></span></button>
+      <button id="btn-phone" class="btn"><svg class="bic"><use href="#i-phone"/></svg> موبايلك <span id="phone-dot" class="dot hidden"></span></button>
+      <button id="btn-home" class="btn ghost">رجوع للرئيسية (التقدم بيتحفظ)</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ورقة الامتحان ===== -->
+<section id="scr-paper" class="scr">
+  <div class="paper-bar">
+    <div class="pb-item"><svg><use href="#i-clock"/></svg><div class="timer"><div id="timer-fill"></div></div></div>
+    <div class="pb-item" id="pb-count"></div>
+    <button id="pb-phone" class="mini-btn"><svg class="bic"><use href="#i-phone"/></svg> <span id="phone-dot2" class="dot hidden"></span></button>
+  </div>
+  <div class="paper-wrap">
+    <div class="paper" id="paper">
+      <div class="paper-head">
+        <div class="ph-right">
+          <b>جمهورية مصر العربية</b>
+          <span>وزارة التربية والتعليم والتعليم الفني</span>
+          <span>امتحان شهادة إتمام الدراسة الثانوية العامة</span>
+        </div>
+        <div class="ph-left">
+          <div class="ph-subject" id="p-subject"></div>
+          <div class="ph-meta">الدور الأول - رقم الجلوس: <b id="p-seat"></b></div>
+          <svg class="barcode" id="p-barcode" viewBox="0 0 120 26" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+      <div class="paper-lines" id="p-questions"></div>
+      <div class="paper-foot">تنتهي الأسئلة - مع تمنيات لجنة النظام والمراقبة بالتوفيق</div>
+      <div class="stamp-box hidden" id="stamp-box"><svg class="stamp-svg"><use href="#i-stamp"/></svg></div>
+    </div>
+    <aside class="model-book" id="model-book">
+      <h3><svg class="bic"><use href="#i-doc"/></svg> نموذج الإجابة</h3>
+      <div id="model-content"></div>
+    </aside>
+  </div>
+  <div class="paper-actions">
+    <button id="btn-stamp" class="btn big danger" disabled>اختم وسلّم الورقة</button>
+  </div>
+</section>
+
+<!-- ===== الموبايل / السوشيال ===== -->
+<section id="scr-phone" class="scr">
+  <div class="phone-frame">
+    <div class="phone-notch"></div>
+    <div class="app-head">
+      <span class="app-name">صدى</span>
+      <div class="app-tabs">
+        <button class="tab active" data-tab="feed"><svg><use href="#i-home"/></svg></button>
+        <button class="tab" data-tab="notifs"><svg><use href="#i-bell"/></svg><span id="notif-dot" class="dot hidden"></span></button>
+        <button class="tab" data-tab="me"><svg><use href="#i-user"/></svg></button>
+      </div>
+    </div>
+    <div class="trend-bar" id="trend-bar"></div>
+    <div class="app-body">
+      <div id="tab-feed" class="tab-page active">
+        <div class="composer">
+          <div class="composer-row">
+            <span class="avatar" id="me-avatar"></span>
+            <input id="compose-input" maxlength="140" placeholder="اكتب بوست... (بحسابك الشخصي)">
+            <button id="compose-send" class="mini-btn"><svg class="bic"><use href="#i-send"/></svg></button>
+          </div>
+          <div class="composer-hint">خد بالك: البوستات عن شغل الكنترول ممكن تجيب مشاكل</div>
+        </div>
+        <div id="feed"></div>
+      </div>
+      <div id="tab-notifs" class="tab-page"><div id="notifs"></div></div>
+      <div id="tab-me" class="tab-page">
+        <div class="me-card">
+          <span class="avatar big" id="me-avatar2"></span>
+          <h3 id="me-name">أ. المصحح</h3>
+          <p class="me-bio">مدرس، وبصحح في الكنترول. كل الدرجات بضمير.</p>
+          <div class="me-stats">
+            <div><b id="me-followers">0</b><small>متابع</small></div>
+            <div><b id="me-posts">0</b><small>بوست</small></div>
+          </div>
+        </div>
+        <div id="me-feed"></div>
+      </div>
+    </div>
+    <button id="phone-close" class="btn">اقفل الموبايل</button>
+  </div>
+</section>
+
+<!-- ===== ملخص اليوم ===== -->
+<section id="scr-summary" class="scr">
+  <div class="sum-card">
+    <h2>خلاصة يوم <span id="s-day"></span></h2>
+    <div class="sum-stamp"><svg><use href="#i-stamp"/></svg></div>
+    <div class="sum-rows" id="s-rows"></div>
+    <button id="btn-next-day" class="btn big">ابدأ اليوم الجاي</button>
+  </div>
+</section>
+
+<!-- ===== مودالات ===== -->
+<div id="modal" class="modal hidden"><div class="modal-card" id="modal-card"></div></div>
+
+<script>
+/* بنك أسئلة الكنترول - لكل سؤال: نموذج إجابة + جمل صح/ناقص/غلط بصوت الطلبة */
+const BANK = {
+subs: {
+  ar: 'اللغة العربية', en: 'اللغة الإنجليزية', ph: 'الفيزياء', ch: 'الكيمياء',
+  bi: 'الأحياء', hi: 'التاريخ', ge: 'الجغرافيا', ps: 'الفلسفة والمنطق'
+},
+/* subject unlock order by day */
+unlock: ['ar', 'en', 'ph', 'ch', 'hi', 'bi', 'ge', 'ps'],
+Q: [
+/* ===== عربي ===== */
+{ s:'ar', q:'أعرب ما تحته خط: "العلمُ نورٌ يهدي صاحبَه" (كلمة: نور)', model:'نور: خبر مرفوع وعلامة رفعه الضمة الظاهرة على آخره.', full:3,
+  good:['نور خبر مرفوع وعلامة رفعه الضمة الظاهرة على آخره','العلم مبتدأ ونور خبر مرفوع بالضمة'],
+  mid:['نور خبر مرفوع','خبر وعلامة رفعه الضمة'],
+  bad:['نور مبتدأ مرفوع','نور مفعول به منصوب','نور نعت منصوب بالفتحة'] },
+{ s:'ar', q:'استخرج الصورة البيانية في قوله: "العلم نور"، وبين نوعها', model:'شبه العلم بالنور، وهو تشبيه بليغ (حُذف فيه الوجه والأداة).', full:4,
+  good:['شبه العلم بالنور تشبيه بليغ لأنه حذف الوجه والأداة','صورة العلم نورا وهذا تشبيه بليغ'],
+  mid:['فيه تشبيه العلم بالنور','تشبيه'],
+  bad:['استعارة مكنية','كناية عن صفة','مش شايف فيها صورة'] },
+{ s:'ar', q:'ما وزن البيت: "قِفَا نَبْكِ مِنْ ذِكْرَى حَبِيبٍ وَمَنْزِلِ"؟', model:'من البحر الطويل.', full:2,
+  good:['البيت من البحر الطويل','على وزن بحر الطويل'],
+  mid:['من بحور الشعر العربي المعروفة'],
+  bad:['البحر الكامل','بحر المتقارب','الرجز'] },
+{ s:'ar', q:'هات فاعل الفعل في: "أقبلَ الفصلُ الدراسيُّ"', model:'الفاعل: الفصل، وهو اسم مرفوع وعلامة رفعه الضمة.', full:2,
+  good:['الفاعل الفصل مرفوع بالضمة','الفاعل هو الفصل'],
+  mid:['الفصل'],
+  bad:['الفاعل الدراسي','الفاعل مستتر تقديره هو','مفيش فاعل هنا'] },
+{ s:'ar', q:'من صفات شعر العصر الجاهلي: (اذكر صفتين)', model:'من صفاته: صدق التجربة وقوة الألفاظ، الافتخار والحماسة، وحدة القصيدة، جرس الموسيقى.', full:4,
+  good:['صدق التجربة وقوة الألفاظ','الافتخار والحماسة والمدح','جزالة اللفظ وصدق العاطفة'],
+  mid:['الافتخار','بيوصف البدو والصحراء'],
+  bad:['الرمزية والغموض','شعر التفعيلة الحديث','الغزل العذري بس'] },
+{ s:'ar', q:'ما محسن البديع في: "العلمُ في الصِّغَرِ كالنقشِ على الحجرِ" (كلمتا: الصغر - الحجر)؟', model:'طباق (الصغر × الكبر ضمنيا) - والأصح هنا: جناح/سجع في الصغر والحجر. المقصود: سجع.', full:3,
+  good:['فيه سجع بين الصغر والحجر','سجع لاتفاق آخر الكلمتين'],
+  mid:['فيه محسن بديع بين الصغر والحجر'],
+  bad:['طباق','استعارة','تورية'] },
+/* ===== إنجليزي ===== */
+{ s:'en', q:'Rewrite using "too...to": He is so short that he cannot reach the shelf.', model:'He is too short to reach the shelf.', full:3,
+  good:['He is too short to reach the shelf'],
+  mid:['He is too short to reach shelf','He is too short that he reach the shelf'],
+  bad:['He is too short for reaching the shelf','He is so short to reach the shelf','too he is short to reach'] },
+{ s:'en', q:'Translate into English: "العلم في الصغر كالنقش على الحجر"', model:'Learning in childhood is like engraving on stone.', full:4,
+  good:['Learning in childhood is like engraving on stone','Education in youth is like carving on stone'],
+  mid:['Science in small is like writing on stone','Learning when young like stone'],
+  bad:['The flag in the small like the stone','Science small stone engraving'] },
+{ s:'en', q:'Find and correct the mistake: "She don\'t likes playing tennis."', model:'She doesn\'t like playing tennis. (two mistakes: don\'t → doesn\'t, likes → like)', full:4,
+  good:["She doesn't like playing tennis"],
+  mid:["She doesn't likes playing tennis","She don't like playing tennis"],
+  bad:["She not like playing tennis","She doesn't liking tennis"] },
+{ s:'en', q:'What is the main lesson of "The Happy Prince"?', model:'True happiness comes from helping others and sacrificing for them.', full:3,
+  good:['True happiness comes from helping and sacrificing for others','The story teaches us that helping poor people brings real happiness'],
+  mid:['It is about a statue that helped people'],
+  bad:['It teaches us to collect gold and jewels','The lesson is that birds migrate in winter'] },
+{ s:'en', q:'Choose the correct answer: Neither of the boys ....... done his homework. (has - have - are)', model:'has (neither of + singular verb)', full:2,
+  good:['has - because neither of takes a singular verb'],
+  mid:['has'],
+  bad:['have','are','is doing'] },
+{ s:'en', q:'Write a short dialogue (2 lines) between a doctor and a patient about smoking.', model:'Any correct dialogue, e.g. Doctor: You should stop smoking. Patient: I will try my best, doctor.', full:4,
+  good:['Doctor: You must stop smoking immediately. Patient: You are right, I will quit from today'],
+  mid:['Doctor: stop smoking. Patient: ok doctor'],
+  bad:['Doctor: I smoke every day. Patient: me too doctor'] },
+/* ===== فيزياء ===== */
+{ s:'ph', q:'عرف: شدة التيار الكهربي', model:'هي كمية الشحنة الكهربية التي تمر عبر مقطع الموصل في وحدة الزمن. I = Q/t', full:3,
+  good:['كمية الشحنة الكهربية المارة في مقطع الموصل خلال وحدة الزمن','هي الشحنة على الزمن يعني تساوي كيو على تي'],
+  mid:['كمية الشحنة اللي بتعدي في السلك'],
+  bad:['هي مقاومة السلك للتيار','الجهد الكهربي بين طرفي الموصل','سرعة الإلكترونات في الفراغ'] },
+{ s:'ph', q:'علل: يكون جهد البطارية ثابتا تقريبا عندما تكون حديثة', model:'لأن مقاومتها الداخلية تكون صغيرة، فيكون فرق الجهد المفقود داخلها مهملا.', full:3,
+  good:['لأن المقاومة الداخلية للبطارية الحديثة صغيرة فالجهد المفقود داخلها مهمل'],
+  mid:['لأن مقاومتها الداخلية صغيرة'],
+  bad:['لأن البطارية الجديدة شحنها عالي','لأن الأقطاب بتكون نضيفة','بسبب السائل اللي جواها'] },
+{ s:'ph', q:'احسب شدة التيار المار في موصل مقاومته 6 أوم موصول ببطارية جهدها 12 فولت (أهمل المقاومة الداخلية)', model:'I = V/R = 12/6 = 2 أمبير', full:4,
+  good:['تيار يساوي جهد على مقاومة يساوي 12 على 6 يساوي 2 أمبير','بقانون أوم I=V/R=12/6=2A'],
+  mid:['12 على 6 يساوي 2','بقانون أوم التيار يساوي 2'],
+  bad:['12 في 6 يساوي 72 أمبير','6 على 12 يساوي نص أمبير','مش عارف أحلها من غير قانون'] },
+{ s:'ph', q:'اذكر استخدامين للأشعة السينية', model:'الكشف عن كسور العظام، وفحص الحقائب في المطارات، وعلاج الأورام.', full:4,
+  good:['الكشف عن كسور العظام وفحص الحقائب في المطارات','علاج الأورام والكشف الطبي على العظام'],
+  mid:['الأشعة في المستشفيات'],
+  bad:['تستخدم في التلفزيون','تدفئة الأكل في الميكروويف','الإضاءة الليلية'] },
+{ s:'ph', q:'عرف: الطيف الذري', model:'مجموعة الخطوط الملونة الناتجة عن انتقال الإلكترونات من مستويات طاقة أعلى إلى مستويات أقل.', full:3,
+  good:['خطوط ملونة ناتجة من انتقال الإلكترونات من مستوى طاقة أعلى لأقل'],
+  mid:['خطوط بتطلع من الذرة لما تتسخن'],
+  bad:['ألوان قوس قزح','تجزئة الضوء الأبيض بالمنشور بس'] },
+{ s:'ph', q:'علل: سرعة الضوء في الفراغ أكبر من سرعته في الماء', model:'لأن معامل انكسار الوسط يقلل سرعة الضوء، والفراغ معامل انكساره 1 (أقل قيمة).', full:3,
+  good:['لأن معامل انكسار الفراغ يساوي واحد وهو أقل معامل فالسرعة فيه أكبر ما يمكن'],
+  mid:['لأن الفراغ مفيهوش جزيئات تعطل الضوء'],
+  bad:['لأن الماء بتلمع','لأن الضوء بيغرق في الماء'] },
+/* ===== كيمياء ===== */
+{ s:'ch', q:'عرف: المول', model:'هو كمية المادة التي تحتوي على عدد أفوجادرو من الجسيمات (6.02×10^23).', full:3,
+  good:['كمية المادة اللي فيها عدد أفوجادرو من الجسيمات 6.02 في 10 أس 23'],
+  mid:['عدد أفوجادرو من الذرات'],
+  bad:['وزن المادة بالجرام','حجم الغاز في الظروف القياسية بس'] },
+{ s:'ch', q:'علل: يعتبر الماء مذيبا عاما', model:'لأنه جزيء قطبي فيذيب معظم المركبات الأيونية والقطبية.', full:3,
+  good:['لأنه جزيء قطبي بيذيب المركبات الأيونية والقطبية'],
+  mid:['لأنه قطبي'],
+  bad:['لأنه سائل شفاف','لأنه بيغلي عند 100 درجة','لأن ربطته تساهمية'] },
+{ s:'ch', q:'ما رقم المجموعة الدورية لعنصر توزيعه الإلكتروني ينتهي بـ 3s2 3p3؟', model:'المجموعة 5A (مجموعة النيتروجين) لأن إلكترونات التكافؤ 5.', full:4,
+  good:['المجموعة 5A لأن عنده 5 إلكترونات تكافؤ','بما أن التكافؤ 5 يبقى في 5A'],
+  mid:['في المجموعة الخامسة'],
+  bad:['المجموعة 3A','المجموعة 7A','الدورة الثالثة (دي مش مجموعة)'] },
+{ s:'ch', q:'اكتب معادلة تفاعل الصوديوم مع الماء', model:'2Na + 2H2O → 2NaOH + H2↑', full:4,
+  good:['2Na + 2H2O يعطي 2NaOH + H2','الصوديوم مع الماء يدينا هيدروكسيد صوديوم وغاز هيدروجين متصاعد'],
+  mid:['Na + H2O يعطي NaOH + H2 (من غير موازنة)'],
+  bad:['Na + H2O يعطي NaO + H2O','مفيش تفاعل لأن الصوديوم فلز مستقر'] },
+{ s:'ch', q:'علل: تزداد قلوية المحلول بزيادة pH', model:'لأن pH أكبر من 7 يعني تركيز أيونات الهيدروكسيد أعلى من أيونات الهيدروجين.', full:3,
+  good:['لأن الرقم فوق 7 معناه أيونات الهيدروكسيد أكتر من الهيدروجين فيبقى قلوي'],
+  mid:['لأن القلوي رقمه كبير'],
+  bad:['لأن pH معناه حموضة','لأن المادة بتتبخر'] },
+{ s:'ch', q:'اذكر استخدامين لغاز الأمونيا في الصناعة', model:'صناعة الأسمدة الآزوتية، وصناعة حمض النيتريك، وفي الثلاجات.', full:4,
+  good:['صناعة الأسمدة الآزوتية وحمض النيتريك','في الثلاجات وصناعة الأسمدة'],
+  mid:['في الأسمدة'],
+  bad:['في إطفاء الحرائق','في البالونات الطائرة','تعقيم مياه الشرب'] },
+/* ===== أحياء ===== */
+{ s:'bi', q:'ما وظيفة الميتوكوندريا في الخلية؟', model:'إنتاج الطاقة (ATP) عن طريق أكسدة الغذاء، لذلك تسمى محطة طاقة الخلية.', full:3,
+  good:['محطة طاقة الخلية لأنها بتأكسد الغذاء وتنتج طاقة على صورة ATP'],
+  mid:['بتنتج الطاقة'],
+  bad:['بتخزن الماء والأملاح','مسؤولة عن التكاثر','بتلون النبات بالأخضر'] },
+{ s:'bi', q:'قارن بين الانقسام الميتوزي والميوزي من حيث عدد الخلايا الناتجة', model:'الميتوزي: خليتان بنفس العدد الكروموسومي. الميوزي: 4 خلايا بنصف العدد.', full:4,
+  good:['الميتوزي ينتج خليتين بنفس العدد الكروموسومي والميوزي 4 خلايا بنصف العدد'],
+  mid:['الميتوزي خليتين والميوزي أربعة'],
+  bad:['الاتنين بيطلعوا خليتين زي بعض','الميوزي بيطلع خليتين والميتوزي أربعة'] },
+{ s:'bi', q:'علل: يعتبر البلازميد مثالا على التكاثر اللاجنسي (على: الأميبا تتكاثر بالانقسام الثنائي)', model:'لأن فردا واحدا ينقسم إلى فردين متماثلين وراثيا دون حاجة إلى مشيجات.', full:3,
+  good:['لأن فرد واحد بينقسم لفردين متطابقين وراثيا من غير مشيجات'],
+  mid:['لأنها بتنقسم لوحدها'],
+  bad:['لأن الأميبا بتتزاوج مع نفسها','لأنها بتبيض بيض صغير'] },
+{ s:'bi', q:'ما وظيفة صمامات الأوردة؟', model:'تمنع رجوع الدم في اتجاه عكسي وتضمن سيره نحو القلب.', full:2,
+  good:['بتمنع رجوع الدم للوراء وتخليه يمشي ناحية القلب'],
+  mid:['بتنظم حركة الدم'],
+  bad:['بتضخ الدم','بتنقي الدم من السموم'] },
+{ s:'bi', q:'عرف: الطفرة الجينية', model:'تغير مفاجئ في التركيب الكيميائي للجين (الحمض النووي) يؤدي لتغير الصفة الوراثية.', full:3,
+  good:['تغير مفاجئ في تركيب الجين الكيميائي بيغير الصفة الوراثية'],
+  mid:['تغير في الجينات'],
+  bad:['مرض بييجي من الفيروسات','نمو زيادة في الخلايا'] },
+{ s:'bi', q:'اذكر أهمية البناء الضوئي للكائنات الحية', model:'ينتج الغذاء والأكسجين، وهو أساس السلاسل الغذائية في النظام البيئي.', full:4,
+  good:['بينتج الغذاء والأكسجين وهو أساس السلاسل الغذائية'],
+  mid:['النبات بياكل منه وبيطلع أكسجين'],
+  bad:['بيدي النبات لونه الأخضر بس','مالوش أهمية للإنسان'] },
+/* ===== تاريخ ===== */
+{ s:'hi', q:'تحدث عن أسباب ثورة 1919 (سببين)', model:'رفض بريطانيا سفر الوفد المصري، والقبض على سعد زغلول ونفيه، والمعاملة السيئة للمصريين في الحرب.', full:4,
+  good:['رفض بريطانيا سفر الوفد والقبض على سعد زغلول ونفيه لمالطة','المعاملة السيئة للمصريين أثناء الحرب العالمية الأولى ومصادرة محاصيلهم'],
+  mid:['القبض على سعد زغلول'],
+  bad:['عشان المصريين كانوا زهقانين','بسبب أزمة اقتصادية في أوروبا','بسبب حرب فلسطين'] },
+{ s:'hi', q:'ما أهم أعمال محمد علي في الصناعة؟ (عملين)', model:'إنشاء المصانع (الغزل والنسيج والسكر)، وإنشاء الترسانة لبناء السفن، والاحتكار لدعم الصناعة.', full:4,
+  good:['أنشأ مصانع الغزل والنسيج والسكر وأنشأ الترسانة لبناء السفن'],
+  mid:['بنى مصانع كتير'],
+  bad:['بنى الأهرامات الحديثة','جلب الخبراء لإقامة فنادق','صنع السيارات'] },
+{ s:'hi', q:'علل: انتصار مصر في حرب أكتوبر 1973', model:'الخداع الاستراتيجي، واختيار توقيت رمضان ويوم كيبور، والتخطيط العسكري المحكم، وعبور خط بارليف.', full:4,
+  good:['الخداع الاستراتيجي والتخطيط المحكم واختيار توقيت رمضان ويوم كيبور وعبور خط بارليف'],
+  mid:['الخداع الاستراتيجي'],
+  bad:['لأن الجيش كان أكبر عدد','بسبب تدخل قوات أجنبية معانا','الطيران هو اللي حسمها لوحده من غير عبور'] },
+{ s:'hi', q:'ما نتائج الحملة الفرنسية على مصر الثقافية؟', model:'إنشاء المجمع العلمي، وطباعة كتاب وصف مصر، واكتشاف حجر رشيد وفك رموز الهيروغليفية.', full:4,
+  good:['إنشاء المجمع العلمي وطباعة كتاب وصف مصر وفك رموز حجر رشيد'],
+  mid:['اكتشاف حجر رشيد'],
+  bad:['بنوا القلاع في الصعيد','أدخلوا الكهرباء لمصر','أسسوا الجيش المصري الحديث'] },
+{ s:'hi', q:'من هو مصطفى كامل؟ وما دوره؟', model:'زعيم وطني أسس الحزب الوطني 1907 وطالب بجلاء الإنجليز والدستور، واشتهر بمقولته عن الاستقلال.', full:3,
+  good:['زعيم أسس الحزب الوطني سنة 1907 وطالب بالجلاء والدستور'],
+  mid:['زعيم وطني ضد الإنجليز'],
+  bad:['خديوي من أسرة محمد علي','قائد ثورة 1919','أول رئيس لمصر'] },
+{ s:'hi', q:'علل: قيام ثورة عرابي 1881', model:'تدخل الخديوي في الجيش واضطهاد الضباط المصريين، والتدخل الأجنبي في الحكم، وحل مجلس النواب.', full:3,
+  good:['اضطهاد الضباط المصريين وتفضيل الشراكسة والتدخل الأجنبي وحل مجلس النواب'],
+  mid:['عشان الضباط المصريين كانوا مظلومين'],
+  bad:['بسبب غلاء الأسعار','بسبب اكتشاف البترول'] },
+/* ===== جغرافيا ===== */
+{ s:'ge', q:'ما أهمية السد العالي لمصر؟ (نقطتين)', model:'تخزين مياه الفيضان والري الدائم، توليد الكهرباء، حماية مصر من الفيضانات والجفاف.', full:4,
+  good:['تخزين مياه الفيضان للري الدائم وتوليد الكهرباء','حماية مصر من الفيضانات وسنوات الجفاف'],
+  mid:['بيولد كهرباء'],
+  bad:['بيجذب السياح بس','زود الملاحة في البحر المتوسط','خلى مصر مفيهاش فيضان خالص قبل كده'] },
+{ s:'ge', q:'علل: يتركز سكان مصر في الوادي والدلتا', model:'لخصوبة التربة وتوافر المياه واعتدال المناخ وتركز النشاط الاقتصادي والخدمات.', full:4,
+  good:['لخصوبة التربة وتوافر المياه واعتدال المناخ وتركز الأنشطة الاقتصادية'],
+  mid:['عشان فيها مياه وزراعة'],
+  bad:['عشان الصحراء فيها عفاريت','لأن الحكومة بتمنع السكن في الصحراء'] },
+{ s:'ge', q:'عرف: التلوث البيئي', model:'إدخال مواد غريبة إلى عناصر البيئة (هواء وماء وتربة) بكميات تضر بالكائنات الحية.', full:3,
+  good:['إدخال مواد غريبة لعناصر البيئة بكميات تضر بالكائنات الحية'],
+  mid:['اتساخ البيئة بفعل الإنسان'],
+  bad:['حرق الغابات بس','زيادة عدد السكان'] },
+{ s:'ge', q:'ما العوامل المؤثرة في المناخ؟ (عاملين)', model:'الموقع بالنسبة لدوائر العرض، الارتفاع عن سطح البحر، القرب من المسطحات المائية، التيارات البحرية.', full:4,
+  good:['دوائر العرض والارتفاع عن سطح البحر','القرب من المسطحات المائية والتيارات البحرية'],
+  mid:['دوائر العرض'],
+  bad:['عدد السكان','لون التربة','العملة المستخدمة'] },
+{ s:'ge', q:'تحدث عن أهمية قناة السويس الاقتصادية', model:'أقصر طريق بين الشرق والغرب، توفر الوقت والوقود، ومصدر دخل قومي بالعملة الصعبة.', full:3,
+  good:['أقصر طريق ملاحي بين الشرق والغرب ومصدر دخل قومي بالعملة الصعبة'],
+  mid:['بتعدي منها السفن وبتجيب فلوس'],
+  bad:['بتربط القاهرة بالإسكندرية','مشروع سياحي للمراكب بس'] },
+{ s:'ge', q:'علل: أهمية منطقة جنوب الوادي (توشكى) للتنمية', model:'توافر المياه من بحيرة ناصر والمياه الجوفية، واستصلاح أراض جديدة لتخفيف الضغط عن الوادي القديم.', full:3,
+  good:['توافر المياه من بحيرة ناصر واستصلاح أراضي جديدة لتخفيف الضغط السكاني'],
+  mid:['فيها أراضي فاضية ممكن تتزرع'],
+  bad:['عشان جوها حلو في الصيف','فيها مناجم ألماس'] },
+/* ===== فلسفة ===== */
+{ s:'ps', q:'عرف: الفلسفة لغة واصطلاحا', model:'لغة: محبة الحكمة (فيلو = محب، صوفيا = حكمة). اصطلاحا: التفكير العقلي الكلي في الكون والإنسان.', full:4,
+  good:['لغة محبة الحكمة من فيلو محب وصوفيا حكمة واصطلاحا التفكير العقلي الكلي'],
+  mid:['محبة الحكمة'],
+  bad:['علم دراسة النجوم القديمة','فن الكلام الكتير','نوع من السحر القديم'] },
+{ s:'ps', q:'ما المقصود بالشك المنهجي عند ديكارت؟', model:'شك مؤقت ومنظم في كل المعارف السابقة للوصول إلى حقيقة يقينية، وهو وسيلة لا غاية.', full:3,
+  good:['شك مؤقت منظم في كل المعارف السابقة للوصول لحقيقة يقينية وهو وسيلة مش غاية'],
+  mid:['ديكارت شك في كل حاجة عشان يوصل لليقين'],
+  bad:['الشك في وجود الله','شك دائم لحد الموت','الشك في الحواس بس عشان العلم'] },
+{ s:'ps', q:'قارن بين الاستقراء والاستنباط (من حيث الاتجاه)', model:'الاستقراء: من الجزء إلى الكل (من الخاص إلى العام). الاستنباط: من الكل إلى الجزء (من العام إلى الخاص).', full:4,
+  good:['الاستقراء من الجزء للكل والاستنباط من الكل للجزء'],
+  mid:['الاستقراء من الخاص للعام'],
+  bad:['الاتنين نفس الاتجاه','الاستقراء من الكل للجزء والاستنباط العكس'] },
+{ s:'ps', q:'علل: الحواس قد تخدع الإنسان (عند أنصار العقل)', model:'لأن الحواس قد تعطي معارف زائفة كرؤية العصا مكسورة في الماء، فالعقل هو مصدر المعرفة اليقينية.', full:3,
+  good:['لأن الحواس بتدي معارف زائفة زي العصا اللي بتبان مكسورة في الماء'],
+  mid:['لأن الحواس بتغلط أحيانا'],
+  bad:['لأن الإنسان مش بيشوف كويس','لأن العقل بيكذب'] },
+{ s:'ps', q:'ما رأي المدرسة التجريبية في مصدر المعرفة؟', model:'مصدر المعرفة هو التجربة الحسية، والعقل صفحة بيضاء تكتبها الخبرة.', full:3,
+  good:['مصدر المعرفة التجربة الحسية والعقل صفحة بيضاء بتتكتب بالخبرة'],
+  mid:['التجربة هي الأساس'],
+  bad:['المعرفة فطرية قبل الميلاد','المعرفة وحي من السماء'] },
+{ s:'ps', q:'عرف: القياس المنطقي', model:'استدلال ينتقل فيه العقل من مقدمات صادقة إلى نتيجة لازمة عنها بالضرورة.', full:2,
+  good:['استدلال بينتقل من مقدمات صادقة لنتيجة لازمة عنها بالضرورة'],
+  mid:['استنتاج نتيجة من مقدمتين'],
+  bad:['مقارنة بين شيئين متشابهين','خمنة مبنية على حظ'] }
+],
+/* قوالب إجابات عامة حسب المستوى */
+fillers: {
+  open: ['بسم الله الرحمن الرحيم', 'أولا وقبل كل حاجة', 'إن شاء الله هجاوب على السؤال ده', 'الإجابة النموذجية هي', ''],
+  close: ['والله ولي التوفيق', 'وأرجو الدرجة كاملة', 'وشكرا لمجهود حضرتك', 'انتهت الإجابة', ''],
+  blank: ['', 'الله المستعان', 'مش فاكر والله', 'هحلها لو فضل وقت', 'اللهم لا سهل إلا ما جعلته سهلا'],
+  doodle: ['مستر والله ذاكرت بس مخي وقف', 'هفتكرها بعد ما أمشي من اللجنة', 'ربنا يسترها في الباقي']
+}
+};
+
+</script>
+<script>
+/* الكنترول - منطق اللعبة + نظام السوشيال ميديا */
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const rnd = (a, b) => a + Math.random() * (b - a);
+const ri = (a, b) => Math.floor(rnd(a, b + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ===== صوتيات بسيطة ===== */
+let AC = null;
+function beep(f, d, t) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = t || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.12, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + d); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d) } catch (e) { } }
+const sClick = () => beep(700, .05, 'square'), sStamp = () => { beep(160, .12, 'square'); setTimeout(() => beep(90, .2, 'sine'), 60) }, sGood = () => { beep(520, .09); setTimeout(() => beep(780, .14), 90) }, sBad = () => beep(200, .25, 'sawtooth');
+
+/* ===== الحالة ===== */
+const DEF = {
+  day: 1, money: 0, warns: 0, energy: 100, coffee: 2,
+  careerQ: 0, careerErr: 0, // مجموع الأسئلة ومجموع الخطأ (من 0 لـ1)
+  doneToday: 0, papersLog: [], bias: [],
+  bestDay: 0, bestMoney: 0, totalPapers: 0,
+  followers: 12, myPosts: [], notifs: [], seenNotif: 0,
+  feed: [], feedDay: 0, pending: [], // تفاعلات مؤجلة على بوستاتي
+  over: false
+};
+let S = JSON.parse(JSON.stringify(DEF));
+function save() { try { localStorage.setItem('kontrol-v1', JSON.stringify(S)) } catch (e) { } }
+function load() { try { const s = localStorage.getItem('kontrol-v1'); if (s) { const o = JSON.parse(s); S = Object.assign(JSON.parse(JSON.stringify(DEF)), o) } } catch (e) { } }
+
+const RANKS = [
+  { n: 'مصحح تحت التجربة', d: 0, a: 0 }, { n: 'مصحح معتمد', d: 2, a: 60 },
+  { n: 'مصحح أول', d: 4, a: 70 }, { n: 'مراجع', d: 6, a: 78 },
+  { n: 'مراجع أول', d: 9, a: 85 }, { n: 'رئيس كنترول', d: 12, a: 90 }
+];
+const careerAcc = () => S.careerQ ? Math.round(100 * (1 - S.careerErr / S.careerQ)) : null;
+const rank = () => { const a = careerAcc() || 0; let r = RANKS[0]; for (const x of RANKS) if (S.day >= x.d && a >= x.a) r = x; return r };
+const nextRank = () => { const a = careerAcc() || 0; for (const x of RANKS) if (!(S.day >= x.d && a >= x.a)) return x; return null };
+
+/* ===== توليد الورق ===== */
+const FIRST = ['محمد', 'أحمد', 'مريم', 'سارة', 'عمر', 'يوسف', 'حبيبة', 'مالك', 'جنى', 'كريم', 'سلمى', 'حمزة', 'فريدة', 'زياد', 'نور', 'حسن', 'ملك', 'عبدالرحمن', 'رقية', 'بسملة'];
+function genAnswer(q) {
+  // مستوى الطالب: 0 فاضي لـ 1 ممتاز
+  let t = Math.random(); t = t * t * 0.9 + Math.random() * 0.25; t = clamp(t, 0, 1);
+  const blank = Math.random() < 0.07;
+  let lines = [], style = { messy: t < 0.45, blank: false, doodle: false };
+  if (blank) {
+    style.blank = true; style.doodle = Math.random() < .5;
+    lines = [style.doodle ? pick(BANK.fillers.doodle) : pick(BANK.fillers.blank)];
+    return { lines, style, trueMark: 0, t: 0 };
+  }
+  const nGood = Math.round(t * q.good.length);
+  const goods = [...q.good].sort(() => Math.random() - .5).slice(0, nGood);
+  lines = goods.slice();
+  if (t < 0.75 && q.mid.length && Math.random() < .8) lines.push(pick(q.mid));
+  if (t < 0.5 && q.bad.length && Math.random() < .65) lines.push(pick(q.bad));
+  if (t > 0.3 && Math.random() < .5) lines.unshift(pick(BANK.fillers.open));
+  if (Math.random() < .4) lines.push(pick(BANK.fillers.close));
+  if (!lines.length) lines = [pick(q.bad)];
+  if (style.messy && Math.random() < .5 && lines.length > 1) { // شطب في الكلام
+    const i = ri(0, lines.length - 1); lines.splice(i, 0, { st: pick(q.bad.concat(q.mid)) });
+  }
+  let trueMark = clamp(Math.round(t * q.full + rnd(-.4, .4)), 0, q.full);
+  if (nGood === 0) trueMark = Math.min(trueMark, Math.floor(q.full / 2));
+  return { lines, style, trueMark, t };
+}
+function genPaper() {
+  const unlocked = BANK.unlock.slice(0, clamp(1 + Math.floor((S.day - 1) / 2), 1, BANK.unlock.length));
+  const sub = pick(unlocked);
+  const pool = BANK.Q.filter(q => q.s === sub).sort(() => Math.random() - .5).slice(0, 4);
+  return {
+    sub, seat: ri(100000, 999999),
+    qs: pool.map(q => ({ q, ans: genAnswer(q), given: null }))
+  };
+}
+
+/* ===== الشاشات ===== */
+function show(id) { $$('.scr').forEach(s => s.classList.remove('active')); $(id).classList.add('active'); window.scrollTo(0, 0) }
+
+function renderDay() {
+  $('#d-day').textContent = 'يوم ' + S.day;
+  $('#d-money').textContent = S.money;
+  const a = careerAcc(); $('#d-acc').textContent = a === null ? '--%' : a + '%';
+  $('#d-rank').textContent = rank().n;
+  const nr = nextRank(); $('#d-rankprog').textContent = nr ? `الترقية الجاية: ${nr.n} (يوم ${nr.d} + دقة ${nr.a}%)` : 'وصلت لأعلى رتبة في الكنترول';
+  const quota = quotaOf(); $('#d-quota').textContent = Math.max(0, quota - S.doneToday);
+  $('#d-done').textContent = S.doneToday;
+  const unlocked = BANK.unlock.slice(0, clamp(1 + Math.floor((S.day - 1) / 2), 1, BANK.unlock.length));
+  $('#d-subs').textContent = unlocked.map(s => BANK.subs[s]).join('، ');
+  $('#d-energy').style.width = S.energy + '%';
+  $('#d-warns').textContent = S.warns + ' / 3';
+  $('#coffee-left').textContent = S.coffee > 0 ? `(${S.coffee} متبقي)` : '(خلصت النهارده)';
+  $('#btn-coffee').disabled = S.coffee <= 0 || S.energy >= 100;
+  $('#btn-paper').textContent = S.doneToday >= quota ? 'خلصت أوراق النهارده - سلّم اليوم' : 'استلم الورقة الجاية';
+  refreshDots();
+}
+const quotaOf = () => clamp(6 + S.day, 6, 12);
+
+/* ===== شاشة الورقة ===== */
+let P = null, timerIv = null, timeLeft = 0;
+function drawBarcode() {
+  let bars = ''; let x = 2;
+  while (x < 116) { const w = ri(1, 4); if (Math.random() < .6) bars += `<rect x="${x}" y="1" width="${w}" height="24" fill="#1b2a4a"/>`; x += w + ri(1, 3) }
+  $('#p-barcode').innerHTML = bars;
+}
+function startPaper() {
+  P = genPaper(); save();
+  $('#p-subject').textContent = 'مادة ' + BANK.subs[P.sub];
+  $('#p-seat').textContent = P.seat;
+  $('#pb-count').textContent = `ورقة ${S.doneToday + 1} من ${quotaOf()} النهارده`;
+  $('#stamp-box').classList.add('hidden');
+  $('#paper').classList.remove('shake');
+  drawBarcode();
+  const box = $('#p-questions'); box.innerHTML = '';
+  let modelHtml = '';
+  P.qs.forEach((it, i) => {
+    const q = it.q, a = it.ans;
+    const div = document.createElement('div'); div.className = 'q-block';
+    let ansHtml = '';
+    if (a.style.blank) ansHtml = `<div class="q-ans blank-ans">${a.lines[0] || '(الورقة فاضية)'}</div>`;
+    else {
+      ansHtml = '<div class="q-ans' + (a.style.messy ? ' messy' : '') + '">' + a.lines.map(l =>
+        typeof l === 'object' ? `<span class="st">${l.st}</span>` : l
+      ).join('<br>') + '</div>';
+    }
+    let mbtns = '';
+    for (let m = 0; m <= q.full; m++) mbtns += `<button class="mbtn" data-i="${i}" data-m="${m}">${m}</button>`;
+    div.innerHTML = `
+      <div class="q-head"><span class="q-num">س${i + 1} (${q.full} درجات)</span><span class="q-text">${q.q}</span></div>
+      ${ansHtml}
+      <div class="marks"><span class="marks-title">الدرجة</span>${mbtns}<span class="given" id="given-${i}"></span></div>`;
+    box.appendChild(div);
+    modelHtml += `<div class="m-item"><div class="m-q">س${i + 1}: ${q.q} (${q.full} درجات)</div><div class="m-a">${q.model}</div></div>`;
+  });
+  $('#model-content').innerHTML = modelHtml;
+  $('#btn-stamp').disabled = true;
+  $$('.mbtn').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, m = +b.dataset.m;
+    P.qs[i].given = m; sClick();
+    $$(`.mbtn[data-i="${i}"]`).forEach(x => x.classList.toggle('sel', +x.dataset.m === m));
+    $('#given-' + i).textContent = m;
+    $('#btn-stamp').disabled = !P.qs.every(x => x.given !== null);
+  });
+  timeLeft = S.energy < 30 ? 70 : 100;
+  updTimer();
+  clearInterval(timerIv);
+  timerIv = setInterval(() => {
+    timeLeft -= .25; updTimer();
+    if (timeLeft <= 0) { clearInterval(timerIv); timeOut() }
+  }, 250);
+  show('#scr-paper');
+}
+function updTimer() {
+  const pct = clamp(timeLeft / (S.energy < 30 ? 70 : 100) * 100, 0, 100);
+  const f = $('#timer-fill'); f.style.width = pct + '%';
+  f.style.background = pct > 50 ? 'var(--green)' : pct > 25 ? 'var(--gold)' : 'var(--red2)';
+}
+function timeOut() {
+  // الوقت خلص: الأسئلة اللي متصححتش بتتحسب صفر
+  P.qs.forEach(x => { if (x.given === null) x.given = -1 });
+  $('#paper').classList.add('shake'); sBad();
+  finishPaper(true);
+}
+function finishPaper(timedOut) {
+  clearInterval(timerIv);
+  $('#stamp-box').classList.remove('hidden'); sStamp();
+  let errSum = 0, rows = '', pay = 12;
+  P.qs.forEach((it, i) => {
+    const g = it.given === -1 ? null : it.given, t = it.ans.trueMark;
+    const err = g === null ? 1 : Math.abs(g - t) / it.q.full;
+    errSum += err;
+    S.careerQ++; S.careerErr += err;
+    const cls = err <= 0.001 ? 'ok' : err <= 0.34 ? 'mid' : 'bad';
+    const mark = g === null ? 'اتسحبت' : g;
+    rows += `<div class="res-q"><span>س${i + 1}: درجتك ${mark} / الصح ${t} (من ${it.q.full})</span><span class="${cls}">${err <= 0.001 ? 'مظبوط' : err <= 0.34 ? 'قريب' : 'غلط'}</span></div>`;
+  });
+  const pacc = Math.round(100 * (1 - errSum / P.qs.length));
+  if (pacc >= 90) pay += 8;
+  S.money += pay; S.doneToday++; S.totalPapers++;
+  S.energy = clamp(S.energy - 9, 0, 100);
+  const avgErr = errSum / P.qs.length;
+  S.papersLog.push({ sub: P.sub, acc: pacc, bigErr: P.qs.some(it => it.given !== -1 && Math.abs(it.given - it.ans.trueMark) >= Math.max(2, it.q.full / 2)) });
+  // انحياز التصحيح للسوشيال
+  let bsum = 0, bn = 0;
+  P.qs.forEach(it => { if (it.given !== -1) { bsum += it.given - it.ans.trueMark; bn++ } });
+  if (bn) { S.bias.push(bsum / bn); if (S.bias.length > 8) S.bias.shift() }
+  save();
+  if (pacc >= 90) sGood(); else if (pacc < 50) sBad();
+  setTimeout(() => {
+    modal(`
+      <h3>${timedOut ? 'الوقت خلص والورقة اتسحبت منك' : 'الورقة اتختمت واتسلمت'}</h3>
+      ${rows}
+      <p>دقتك في الورقة دي: <b>${pacc}%</b> — بدل التصحيح: <b>${pay} جنيه</b>${pay > 12 ? ' (فيه حافز دقة)' : ''}</p>
+      <button class="btn" onclick="closeModal();afterPaper()">تمام</button>`);
+  }, timedOut ? 400 : 700);
+}
+function afterPaper() {
+  maybeEvent(() => {
+    if (S.doneToday >= quotaOf()) endDay();
+    else { renderDay(); show('#scr-day') }
+  });
+}
+
+/* ===== الأحداث ===== */
+const EVENTS = [
+  { t: 'ورقة غش مكشوفة', d: 'المراقبة لقت ورقة فيها إجابات منقولة بالظبط من مذكرة مشهورة. الورقة اتسحبت للتحقيق واتشالت من كوتا النهارده.', fx: () => { S.doneToday++ } },
+  { t: 'اعتراض ولي أمر', d: 'ولي أمر واقف بره اللجنة بيقول ابنه متظلم في المادة. رئيس الكنترول طلب منك تبص على نموذج الإجابة كويس في الأوراق الجاية.', fx: () => { } },
+  { t: 'طالب مكتوب دعاء', d: 'في ورقة من اللي صححتها الطالب كاتب دعاء طويل بدل الإجابة. اللجنة كلها بتضحك، ورئيس الكنترول قال: صححوا بالضمير بس.', fx: () => { } },
+  { t: 'زميل محتاج رأيك', d: 'زميلك المصحح سألك عن درجة سؤال محيره. رديت عليه بذمة، واتعلمت منه حتة في نموذج الإجابة. +5 جنيه تقدير.', fx: () => { S.money += 5 } },
+  { t: 'شاي اللجنة وصل', d: 'عامل البوفيه دخل بالشاي. ريحت 10 دقايق. طاقتك زادت شوية.', fx: () => { S.energy = clamp(S.energy + 15, 0, 100) } },
+  { t: 'خبر في الجرنال', d: 'جرنان ناشر إن نتيجة الثانوية هتتأجل. رئيس الكنترول نفى وقال: شغلنا ماشي في معاده، فكروا في الورق مش في الأخبار.', fx: () => { } }
+];
+function maybeEvent(next) {
+  if (Math.random() < 0.3 && S.doneToday < quotaOf()) {
+    const e = pick(EVENTS); e.fx(); save();
+    modal(`<h3>${e.t}</h3><p>${e.d}</p><button class="btn" onclick="closeModal();window._evNext()">كمل</button>`);
+    window._evNext = next;
+  } else next();
+}
+
+/* ===== نهاية اليوم ===== */
+function endDay() {
+  // مراجعة عشوائية لورقتين
+  const log = S.papersLog.slice(-quotaOf());
+  let reviewMsg = '', warnNow = false;
+  const n = Math.min(2, log.length);
+  for (let i = 0; i < n; i++) {
+    const p = pick(log);
+    if (p.bigErr && Math.random() < .8) {
+      warnNow = true;
+      S.warns++; S.money = Math.max(0, S.money - 15);
+      reviewMsg += `<p class="dn" style="color:var(--red2)">المراجعة لقت غلطة كبيرة في ورقة مادة ${BANK.subs[p.sub]}: تنبيه رسمي وخصم 15 جنيه.</p>`;
+    }
+  }
+  if (!reviewMsg) reviewMsg = '<p>المراجعة العشوائية عدت على أوراقك وملقتش حاجة. كفاية كده.</p>';
+  const today = log.reduce((s, p) => s + p.acc, 0) / (log.length || 1);
+  S.bestDay = Math.max(S.bestDay, S.day); S.bestMoney = Math.max(S.bestMoney, S.money);
+  save();
+  if (S.warns >= 3) return gameOver();
+  const rows = `
+    <div class="sum-row"><span>أوراق النهارده</span><b>${log.length}</b></div>
+    <div class="sum-row"><span>متوسط دقتك النهارده</span><b>${Math.round(today)}%</b></div>
+    <div class="sum-row"><span>فلوسك دلوقتي</span><b>${S.money} جنيه</b></div>
+    <div class="sum-row"><span>رتبتك</span><b>${rank().n}</b></div>
+    <div class="sum-row"><span>تنبيهات</span><b class="${S.warns ? 'dn' : 'up'}">${S.warns} / 3</b></div>`;
+  $('#s-day').textContent = S.day;
+  $('#s-rows').innerHTML = rows + reviewMsg;
+  show('#scr-summary');
+  addReactivePosts();
+}
+function gameOver() {
+  modal(`<h3>اتشلت من اللجنة</h3>
+  <p>رئيس الكنترول ناداك في مكتبه: "3 تنبيهات رسمية، يا أستاذ. دقتك مش مستواها. اللجنة من غيرك."</p>
+  <p>وصلت ليوم ${S.day} وجمعت ${S.money} جنيه. هتبدأ من الأول بس سمعتك على صدى فضلت زي ما هي.</p>
+  <button class="btn danger" onclick="closeModal();restart()">ابدأ من الأول</button>`);
+}
+function restart() {
+  const keep = { bestDay: S.bestDay, bestMoney: S.bestMoney, followers: S.followers, myPosts: [], feed: [], notifs: [], feedDay: 0 };
+  S = Object.assign(JSON.parse(JSON.stringify(DEF)), keep); save();
+  renderDay(); show('#scr-day');
+}
+
+/* ===== مودال ===== */
+function modal(html) { $('#modal-card').innerHTML = html; $('#modal').classList.remove('hidden') }
+function closeModal() { $('#modal').classList.add('hidden') }
+
+/* ============================================================
+   نظام السوشيال: تطبيق "صدى"
+============================================================ */
+const ACCTS = [
+  { id: 'mariam', n: 'مريم أيمن - دفعة 2026', c: '#8e44ad' },
+  { id: 'hamada', n: 'حمادة بتوع الثانوية', c: '#2980b9' },
+  { id: 'salma', n: 'سلمى طارق', c: '#c0392b' },
+  { id: 'youssef', n: 'يوسف النونو', c: '#27ae60' },
+  { id: 'memes', n: 'ميمز الثانوية العامة', c: '#e67e22', page: 1 },
+  { id: 'news', n: 'أخبار التعليم أونلاين', c: '#2c3e50', page: 1 },
+  { id: 'om_yustina', n: 'أم يوستينا', c: '#16a085' },
+  { id: 'mr_shaban', n: 'مستر شعبان - فيزياء', c: '#7f8c8d' },
+  { id: 'abdo', n: 'عبده الزغلول', c: '#d35400' },
+  { id: 'nourhan', n: 'نورهان سمير', c: '#9b59b6' }
+];
+const acct = id => ACCTS.find(a => a.id === id);
+const SUBJPOST = {
+  ar: 'العربي', en: 'الإنجليزي', ph: 'الفيزياء', ch: 'الكيمياء', bi: 'الأحياء', hi: 'التاريخ', ge: 'الجغرافيا', ps: 'الفلسفة'
+};
+let POSTN = 0;
+function post(acc, body, opts) {
+  const o = Object.assign({ id: 'p' + (++POSTN) + '-' + Date.now() % 100000, acc, body, likes: ri(3, 400), myLike: 0, cmts: [], time: S.day, mine: 0 }, opts || {});
+  if (opts && opts.cmts) o.cmts = opts.cmts;
+  return o;
+}
+const CMTS = ['الله ينور عليك', 'كسم الضحك', 'صدقت والله', 'حسبي الله ونعم الوكيل', 'دي أصدق حاجة اتقالت', 'معلومة مهمة جدا', 'ربنا يعديها على خير', 'من الآخر', 'يا رب بس', 'حقتك علينا'];
+const MEMES = [
+  { bg: '#2d3436', draw: '<circle cx="110" cy="90" r="55" fill="#ffeaa7"/><circle cx="90" cy="80" r="7" fill="#2d3436"/><circle cx="130" cy="80" r="7" fill="#2d3436"/><path d="M85 118 q25 -18 50 0" stroke="#2d3436" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M138 70 q14 22 6 40" stroke="#74b9ff" stroke-width="7" fill="none" stroke-linecap="round"/>', cap: 'وأنا فاتح الامتحان' },
+  { bg: '#6c5ce7', draw: '<rect x="40" y="60" width="140" height="90" rx="8" fill="#fff"/><line x1="55" y1="80" x2="165" y2="80" stroke="#c0392b" stroke-width="6"/><line x1="55" y1="100" x2="165" y2="100" stroke="#c0392b" stroke-width="6"/><line x1="55" y1="120" x2="140" y2="120" stroke="#c0392b" stroke-width="6"/><path d="M30 40 l18 18 M48 40 l-18 18" stroke="#e17055" stroke-width="8" stroke-linecap="round"/>', cap: 'المذاكرة قبل اللجنة بليلة' },
+  { bg: '#00b894', draw: '<circle cx="80" cy="90" r="40" fill="#ffeaa7"/><circle cx="68" cy="82" r="6" fill="#2d3436"/><circle cx="92" cy="82" r="6" fill="#2d3436"/><path d="M64 104 q16 14 32 0" stroke="#2d3436" stroke-width="5" fill="none"/><rect x="130" y="60" width="70" height="60" rx="6" fill="#dfe6e9"/><text x="165" y="98" text-anchor="middle" font-size="26" font-weight="900" fill="#d63031">0</text>', cap: 'درجاتي المتوقعة' },
+  { bg: '#e17055', draw: '<rect x="50" y="70" width="120" height="80" rx="10" fill="#fff" transform="rotate(-6 110 110)"/><path d="M60 90 h100 M60 110 h100 M60 130 h70" stroke="#b2bec3" stroke-width="6" transform="rotate(-6 110 110)"/><path d="M150 40 l10 18 20 3 -15 14 4 20 -19 -10 -19 10 4 -20 -15 -14 20 -3 z" fill="#fdcb6e"/>', cap: 'الورقة اللي نفسي أشوفها' }
+];
+function memeImg(m) {
+  return `<svg viewBox="0 0 220 170"><rect width="220" height="170" fill="${m.bg}"/>${m.draw}<text x="110" y="162" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" font-family="Cairo">${m.cap}</text></svg>`;
+}
+function buildFeed() {
+  if (S.feedDay === S.day) return;
+  S.feedDay = S.day; S.feed = []; S.notifs = S.notifs || [];
+  const unlocked = BANK.unlock.slice(0, clamp(1 + Math.floor((S.day - 1) / 2), 1, BANK.unlock.length));
+  const hardSub = pick(unlocked), leakSub = pick(unlocked);
+  const F = [];
+  F.push(post('news', `عاجل: كنترولات الثانوية العامة تبدأ أعمال التصحيح اليوم، والنتيجة في موعدها حسب الوزارة. <span class="tag">#الثانوية_العامة</span>`, { likes: ri(800, 2400), cmts: cmtsOf(4) }));
+  F.push(post('memes', `طالب ${SUBJPOST[hardSub]} بعد ما طلع من اللجنة: ${memeImg(pick(MEMES))}`, { likes: ri(900, 4000), cmts: cmtsOf(3), img: 1 }));
+  F.push(post('mariam', `امتحان ${SUBJPOST[hardSub]} كان صعب جدا، سؤال 3 سيباه فاضي أنا وكل اللي معايا <span class="tag">#امتحانات</span>`, { likes: ri(100, 900) }));
+  F.push(post('om_yustina', `اللهم وفق أبناءنا الطلبة، وسهّل عليهم، وهدي المصححين بالرحمة. يا رب يا رب يا رب`, { likes: ri(300, 1500), cmts: cmtsOf(5) }));
+  F.push(post('hamada', `سمعت إن امتحان ${SUBJPOST[leakSub]} اتسرب قبل اللجنة بيوم؟! حد عنده خبر مؤكد؟ <span class="tag">#تسريب_الامتحانات</span>`, { likes: ri(150, 1200), cmts: cmtsOf(6) }));
+  F.push(post('mr_shaban', `نصيحة للمصححين زمايلي: اقرأوا نموذج الإجابة كويس قبل ما تحكموا على أي ورقة. الطالب بيجاوب بألف طريقة صح.`, { likes: ri(80, 500), cmts: cmtsOf(2) }));
+  F.push(post('abdo', `حسبة بسيطة: لو المصحح بيصحح في الدقيقة ورقة، يبقى ضميره مرتاح ولا لأ؟`, { likes: ri(50, 400) }));
+  F.push(post('nourhan', `أنا اللي جبت قهوة لأبويا عشان بصحح لحد الفجر. ربنا يجعلها في ميزان حسناتي`, { likes: ri(200, 900), cmts: cmtsOf(3) }));
+  F.push(post('memes', `لما أقول "المتحان سهل" وأطلع برضو مش فاكر حاجة: ${memeImg(pick(MEMES))}`, { likes: ri(700, 3000), cmts: cmtsOf(4), img: 1 }));
+  F.push(post('youssef', `يا جماعة متصدقوش كلام التسريبات، ركزوا في اللي فات، والجاي أحسن إن شاء الله`, { likes: ri(60, 400) }));
+  F.push(post('news', `وزارة التربية والتعليم: لا صحة لتأجيل النتيجة، وأعمال الكنترول تسير بانتظام وسرية تامة.`, { likes: ri(500, 1800) }));
+  F.push(post('salma', `كل سنة واحنا طيبين. أول مرة أعرف إن في ناس فعلا بتصحح الورق ده، كنت فاكرة كمبيوتر بيصلح`, { likes: ri(150, 800), cmts: cmtsOf(3) }));
+  S.feed = F; save();
+}
+function cmtsOf(n) { const out = []; for (let i = 0; i < n; i++) out.push({ who: pick(ACCTS).n.split(' -')[0], txt: pick(CMTS) }); return out }
+/* بوستات بتتفاعل مع أسلوب تصحيحك */
+function addReactivePosts() {
+  if (!S.bias.length) return;
+  const b = S.bias.reduce((s, x) => s + x, 0) / S.bias.length;
+  const extra = [];
+  if (b < -0.7) {
+    extra.push(post('mariam', `فيه مصححين قاسين جدا السنة دي، الدرجات مقطوعة منها الروح. ربنا ينتقم <span class="tag">#التصحيح</span>`, { likes: ri(300, 1500), cmts: cmtsOf(5) }));
+    extra.push(post('abdo', `سمعت إن في مصحح بيدي صفر على أي حاجة مش زي النموذج حرفيا. ده اسمه تصحيح ولا ذبح؟`, { likes: ri(200, 900) }));
+    S.notifs.push({ txt: 'طلبة بيتكلموا عن تصحيح قاسي في الكنترول بتاعك', t: S.day });
+  } else if (b > 0.7) {
+    extra.push(post('youssef', `المصححين السنة دي جدعنة أوي، الدرجات حلوة والناس فرحانة <span class="tag">#التصحيح</span>`, { likes: ri(400, 1600), cmts: cmtsOf(4) }));
+    extra.push(post('mr_shaban', `تحذير: الكرم الزيادة في التصحيح بيضر الطالب المجتهد. نموذج الإجابة هو الفيصل.`, { likes: ri(150, 700) }));
+    S.notifs.push({ txt: 'الطلبة مبسوطة من كرم التصحيح... بس مستر شعبان متابع', t: S.day });
+  } else {
+    extra.push(post('hamada', `التصحيح السنة دي عادل الحمد لله، اللي ذاكر واخد حقه`, { likes: ri(200, 900) }));
+  }
+  S.feed = extra.concat(S.feed); save();
+}
+const TRENDS = () => ['#الثانوية_العامة', '#تسريب_الامتحانات', '#الكنترول', '#دفعة_2026', '#' + pick(['المذاكرة', 'النتيجة', 'اللجان', 'القهوة_والتصحيح'])];
+
+function renderSocial() {
+  buildFeed();
+  $('#trend-bar').innerHTML = TRENDS().map(t => `<span class="trend">${t}</span>`).join('');
+  const av = $('#me-avatar'); av.style.background = '#5ea0ff'; av.textContent = 'م';
+  const av2 = $('#me-avatar2'); av2.style.background = '#5ea0ff'; av2.textContent = 'م';
+  $('#me-followers').textContent = S.followers;
+  $('#me-posts').textContent = S.myPosts.length;
+  renderFeed(); renderNotifs(); renderMine();
+  S.seenNotif = S.notifs.length; save(); refreshDots();
+}
+function postHtml(p) {
+  const a = acct(p.acc) || { n: 'أ. المصحح', c: '#5ea0ff' };
+  const cmts = (p.cmts || []).map(c => `<div class="cmt"><b>${c.who}</b>${c.txt}</div>`).join('');
+  return `<div class="post" data-pid="${p.id}">
+    <div class="post-head"><span class="avatar" style="background:${a.c}">${a.n[0]}</span>
+      <div><div class="pn">${p.mine ? 'أنت - أ. المصحح' : a.n}</div><div class="ph2">يوم ${p.time} ${a.page ? '· صفحة عامة' : ''}</div></div></div>
+    <div class="post-body">${p.body}</div>
+    <div class="post-acts">
+      <button class="pact ${p.myLike ? 'on' : ''}" data-act="like"><svg><use href="#i-love"/></svg><small>${p.likes}</small></button>
+      <button class="pact b" data-act="cmt"><svg><use href="#i-comment"/></svg><small>${(p.cmts || []).length}</small></button>
+      <button class="pact b" data-act="share"><svg><use href="#i-share"/></svg><small>${ri(2, 60)}</small></button>
+    </div>
+    <div class="comments">${cmts || '<div class="cmt">مفيش تعليقات لسه</div>'}</div>
+  </div>`;
+}
+function renderFeed() { $('#feed').innerHTML = S.feed.map(postHtml).join('') || '<p style="padding:20px;text-align:center;color:#5d648a">الفيد فاضي</p>' }
+function renderMine() { $('#me-feed').innerHTML = S.myPosts.map(postHtml).join('') || '<p style="padding:20px;text-align:center;color:#5d648a">لسه منزلتش بوستات</p>' }
+function renderNotifs() {
+  $('#notifs').innerHTML = S.notifs.slice().reverse().map(n => `<div class="notif"><svg><use href="#i-bell"/></svg><div>${n.txt}<time>يوم ${n.t}</time></div></div>`).join('') || '<p style="padding:20px;text-align:center;color:#5d648a">مفيش إشعارات</p>';
+}
+function refreshDots() {
+  const hasN = S.notifs.length > (S.seenNotif || 0);
+  $('#phone-dot').classList.toggle('hidden', !hasN);
+  $('#phone-dot2').classList.toggle('hidden', !hasN);
+  $('#notif-dot').classList.toggle('hidden', !hasN);
+}
+/* تفاعلات على بوستات اللاعب */
+function myPostReacts(p) {
+  const delays = [2500, 6000, 11000, 16000];
+  const risky = /(ورقة|اوراق|امتحان|تصحيح|درجة|درجات|كنترول|نموذج)/.test(p.body);
+  let likes = ri(2, 20);
+  delays.forEach((d, i) => setTimeout(() => {
+    p.likes += ri(1, 5);
+    if (i < 2) p.cmts.push({ who: pick(ACCTS).n.split(' -')[0], txt: pick(CMTS) });
+    if (Math.random() < .5) { S.followers += ri(0, 3) }
+    save(); if ($('#scr-phone').classList.contains('active')) renderSocial();
+    if (i === 0) { S.notifs.push({ txt: `بوستك بدأ يلاقي تفاعل (${p.likes} لايك)`, t: S.day }); save(); refreshDots() }
+  }, d));
+  if (risky && Math.random() < .5) {
+    setTimeout(() => {
+      S.warns = Math.min(3, S.warns + 1); S.followers = Math.max(0, S.followers - ri(5, 30)); save();
+      S.notifs.push({ txt: 'بوستك عن شغل الكنترول وصل لرئيس اللجنة... تنبيه رسمي', t: S.day }); save(); refreshDots();
+      modal(`<h3>مشكلة بسبب بوست</h3><p>حد صوّر البوست اللي بتتكلم فيه عن التصحيح وبعته لرئيس الكنترول. اتنبه عليك رسميا: شغل اللجنة سرّي، ومتتكلمش عنه على السوشيال.</p><button class="btn danger" onclick="closeModal();renderDay()">فهمت</button>`);
+      if (S.warns >= 3) setTimeout(gameOver, 1500);
+    }, 9000);
+  } else if (p.likes > 15) {
+    setTimeout(() => { S.followers += ri(3, 12); save(); if ($('#scr-phone').classList.contains('active')) renderSocial() }, 14000);
+  }
+  return p;
+}
+
+/* ===== ربط الأحداث ===== */
+function bind() {
+  $('#btn-start').onclick = () => { S = JSON.parse(JSON.stringify(DEF)); save(); renderDay(); show('#scr-day') };
+  $('#btn-continue').onclick = () => { renderDay(); show('#scr-day') };
+  $('#btn-home').onclick = () => { save(); homeScreen() };
+  $('#btn-paper').onclick = () => { if (S.doneToday >= quotaOf()) endDay(); else startPaper() };
+  $('#btn-coffee').onclick = () => { if (S.coffee > 0 && S.energy < 100) { S.coffee--; S.energy = clamp(S.energy + 30, 0, 100); beep(400, .1); save(); renderDay() } };
+  $('#btn-phone').onclick = () => { renderSocial(); show('#scr-phone') };
+  $('#pb-phone').onclick = () => { clearInterval(timerIv); renderSocial(); show('#scr-phone'); window._backToPaper = true };
+  $('#phone-close').onclick = () => { if (window._backToPaper) { window._backToPaper = false; resumeTimer(); show('#scr-paper') } else { renderDay(); show('#scr-day') } };
+  $('#btn-stamp').onclick = () => { if (P && P.qs.every(x => x.given !== null)) { clearInterval(timerIv); finishPaper(false) } };
+  $('#btn-next-day').onclick = () => {
+    S.day++; S.doneToday = 0; S.coffee = 2; S.energy = clamp(S.energy + 40, 40, 100); save();
+    buildFeed(); renderDay(); show('#scr-day');
+  };
+  $$('.tab').forEach(t => t.onclick = () => {
+    $$('.tab').forEach(x => x.classList.toggle('active', x === t));
+    $$('.tab-page').forEach(p => p.classList.toggle('active', p.id === 'tab-' + t.dataset.tab));
+    if (t.dataset.tab === 'notifs') { S.seenNotif = S.notifs.length; save(); refreshDots() }
+  });
+  document.body.addEventListener('click', e => {
+    const b = e.target.closest('.pact'); if (!b) return;
+    const el = b.closest('.post'), pid = el.dataset.pid;
+    const p = S.feed.find(x => x.id === pid) || S.myPosts.find(x => x.id === pid); if (!p) return;
+    const act = b.dataset.act;
+    if (act === 'like') { p.myLike = !p.myLike; p.likes += p.myLike ? 1 : -1; sClick(); b.classList.toggle('on', p.myLike); b.querySelector('small').textContent = p.likes; save() }
+    else if (act === 'cmt') { el.querySelector('.comments').classList.toggle('open') }
+    else if (act === 'share') { p.likes += ri(1, 3); b.querySelector('small').textContent = +b.querySelector('small').textContent + 1; sClick() }
+  });
+  $('#compose-send').onclick = () => {
+    const v = $('#compose-input').value.trim(); if (!v) return;
+    const p = post('me', v.replace(/</g, '&lt;'), { likes: 0, mine: 1, cmts: [] });
+    S.myPosts.unshift(p); $('#compose-input').value = '';
+    S.notifs.push({ txt: 'بوستك اتنشر على صدى', t: S.day }); save();
+    renderSocial(); sGood(); myPostReacts(p);
+  };
+  $('#compose-input').addEventListener('keydown', e => { if (e.key === 'Enter') $('#compose-send').click() });
+}
+function resumeTimer() {
+  clearInterval(timerIv);
+  timerIv = setInterval(() => { timeLeft -= .25; updTimer(); if (timeLeft <= 0) { clearInterval(timerIv); timeOut() } }, 250);
+}
+function homeScreen() {
+  const has = S.day > 1 || S.doneToday > 0 || S.money > 0;
+  $('#btn-continue').classList.toggle('hidden', !has);
+  $('#cont-day').textContent = S.day;
+  $('#home-best').textContent = S.bestDay ? `أحسن وصول: يوم ${S.bestDay} — أكبر فلوس: ${S.bestMoney} جنيه` : '';
+  $('#btn-start').textContent = has ? 'ابدأ من الأول (بيمسح التقدم)' : 'ابدأ الشغل';
+  show('#scr-home');
+}
+load(); bind(); homeScreen();
+buildFeed(); refreshDots();
+
+</script>
+</body>
+</html>
