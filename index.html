@@ -923,7 +923,7 @@ function buildFeed() {
   F.push(post('youssef', `يا جماعة متصدقوش كلام التسريبات، ركزوا في اللي فات، والجاي أحسن إن شاء الله`, { likes: ri(60, 400) }));
   F.push(post('news', `وزارة التربية والتعليم: لا صحة لتأجيل النتيجة، وأعمال الكنترول تسير بانتظام وسرية تامة.`, { likes: ri(500, 1800) }));
   F.push(post('salma', `كل سنة واحنا طيبين. أول مرة أعرف إن في ناس فعلا بتصحح الورق ده، كنت فاكرة كمبيوتر بيصلح`, { likes: ri(150, 800), cmts: cmtsOf(3) }));
-  S.feed = F; save();
+  S.feed = (S.myPosts || []).concat(F); save();
 }
 function cmtsOf(n) { const out = []; for (let i = 0; i < n; i++) out.push({ who: pick(ACCTS).n.split(' -')[0], txt: pick(CMTS) }); return out }
 /* بوستات بتتفاعل مع أسلوب تصحيحك */
