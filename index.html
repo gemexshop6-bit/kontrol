@@ -207,6 +207,15 @@ svg.bic{width:18px;height:18px;vertical-align:-3px}
 .evt-emoji svg{width:46px;height:46px;margin:0 auto}
 
 </style>
+<style>
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);background:#1f2a44;border:2px solid #f1c40f;color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;z-index:99;transition:transform .35s,opacity .35s;opacity:0;max-width:90vw;text-align:center;font-size:14px}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+.paper.gold{box-shadow:0 0 0 4px #f1c40f,0 10px 30px rgba(0,0,0,.5)}
+.gold-banner{background:#f1c40f;color:#1b2a4a;font-weight:900;text-align:center;padding:5px;border-radius:8px;margin-bottom:8px;font-size:13px}
+.ach-wrap{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.ach{background:#262b45;border:1px solid #39406a;border-radius:20px;padding:4px 12px;font-size:11.5px;color:#9aa3c7}
+.ach.got{border-color:#f1c40f;color:#f1c40f}
+</style>
 </head>
 <body>
 
@@ -627,7 +636,8 @@ const DEF = {
   doneToday: 0, papersLog: [], bias: [],
   bestDay: 0, bestMoney: 0, totalPapers: 0,
   followers: 12, myPosts: [], notifs: [], seenNotif: 0,
-  feed: [], feedDay: 0, pending: [], // تفاعلات مؤجلة على بوستاتي
+  feed: [], feedDay: 0, pending: [],
+  ach: [], eggs: {}, bonusDay: 0,
   over: false
 };
 let S = JSON.parse(JSON.stringify(DEF));
@@ -642,6 +652,34 @@ const RANKS = [
 const careerAcc = () => S.careerQ ? Math.round(100 * (1 - S.careerErr / S.careerQ)) : null;
 const rank = () => { const a = careerAcc() || 0; let r = RANKS[0]; for (const x of RANKS) if (S.day >= x.d && a >= x.a) r = x; return r };
 const nextRank = () => { const a = careerAcc() || 0; for (const x of RANKS) if (!(S.day >= x.d && a >= x.a)) return x; return null };
+
+/* ===== إنجازات + توست ===== */
+const ACHS = [
+  { id: 'first', n: 'أول ورقة', d: 'صححت أول ورقة' },
+  { id: 'ten', n: '10 أوراق', d: '10 أوراق في الكنترول' },
+  { id: 'fifty', n: '50 ورقة', d: '50 ورقة على ضميرك' },
+  { id: 'hundred', n: '100 ورقة', d: 'أسطورة التصحيح' },
+  { id: 'perfect', n: 'دقة كاملة', d: 'ورقة بدقة 100%' },
+  { id: 'viral', n: 'بوست فيرال', d: '100 متابع على صدى' },
+  { id: 'coffee', n: 'قهوجي اللجنة', d: '10 فناجين قهوة' },
+  { id: 'comeback', n: 'رجعت تاني', d: 'اتشلت ورجعت بدأت من جديد' },
+  { id: 'gold', n: 'ورقة ذهبية', d: 'لقيت ورقة الشرف' },
+  { id: 'week', n: 'أسبوع كامل', d: '7 أيام في الكنترول' },
+  { id: 'secret', n: 'السر', d: 'لقيت الإيستر إيج' }
+];
+function toast(txt) {
+  let t = document.createElement('div'); t.className = 'toast'; t.textContent = txt;
+  document.body.appendChild(t);
+  requestAnimationFrame(() => t.classList.add('on'));
+  setTimeout(() => { t.classList.remove('on'); setTimeout(() => t.remove(), 500) }, 3200);
+}
+function award(id) {
+  if (!S.ach) S.ach = [];
+  if (S.ach.includes(id)) return;
+  S.ach.push(id); save();
+  const a = ACHS.find(x => x.id === id);
+  if (a) { toast('إنجاز جديد: ' + a.n); beep(880, .1); setTimeout(() => beep(1180, .12), 110) }
+}
 
 /* ===== توليد الورق ===== */
 const FIRST = ['محمد', 'أحمد', 'مريم', 'سارة', 'عمر', 'يوسف', 'حبيبة', 'مالك', 'جنى', 'كريم', 'سلمى', 'حمزة', 'فريدة', 'زياد', 'نور', 'حسن', 'ملك', 'عبدالرحمن', 'رقية', 'بسملة'];
@@ -673,9 +711,10 @@ function genAnswer(q) {
 function genPaper() {
   const unlocked = BANK.unlock.slice(0, clamp(1 + Math.floor((S.day - 1) / 2), 1, BANK.unlock.length));
   const sub = pick(unlocked);
-  const pool = BANK.Q.filter(q => q.s === sub).sort(() => Math.random() - .5).slice(0, 4);
+  const gold = Math.random() < 0.04;
+  const pool = BANK.Q.filter(q => q.s === sub).sort(() => Math.random() - .5).slice(0, gold ? 5 : 4);
   return {
-    sub, seat: ri(100000, 999999),
+    sub, seat: ri(100000, 999999), gold,
     qs: pool.map(q => ({ q, ans: genAnswer(q), given: null }))
   };
 }
@@ -713,7 +752,11 @@ function startPaper() {
   P = genPaper(); save();
   $('#p-subject').textContent = 'مادة ' + BANK.subs[P.sub];
   $('#p-seat').textContent = P.seat;
-  $('#pb-count').textContent = `ورقة ${S.doneToday + 1} من ${quotaOf()} النهارده`;
+  $('#pb-count').textContent = `ورقة ${S.doneToday + 1} من ${quotaOf()} النهارده` + (S.day % 5 === 0 ? ' · يوم مضاعف ×2' : '') + (P.gold ? ' · ورقة الشرف' : '');
+  $('#paper').classList.toggle('gold', !!P.gold);
+  const gb = $('#gold-banner');
+  if (P.gold) { if (!gb) { const d = document.createElement('div'); d.id = 'gold-banner'; d.className = 'gold-banner'; d.textContent = 'ورقة شرف - اللجنة بتتابع الورقة دي بنفسها، بدل التصحيح ×3'; $('#p-questions').before(d) } else gb.classList.remove('hidden') }
+  else if (gb) gb.classList.add('hidden');
   $('#stamp-box').classList.add('hidden');
   $('#paper').classList.remove('shake');
   drawBarcode();
@@ -781,7 +824,11 @@ function finishPaper(timedOut) {
     rows += `<div class="res-q"><span>س${i + 1}: درجتك ${mark} / الصح ${t} (من ${it.q.full})</span><span class="${cls}">${err <= 0.001 ? 'مظبوط' : err <= 0.34 ? 'قريب' : 'غلط'}</span></div>`;
   });
   const pacc = Math.round(100 * (1 - errSum / P.qs.length));
+  let bonusLine = '';
   if (pacc >= 90) pay += 8;
+  if (S.bonusDay !== S.day) { pay += 10; S.bonusDay = S.day; bonusLine += ' + حافز أول ورقة في اليوم 10 جنيه.' }
+  if (S.day % 5 === 0) { pay *= 2; bonusLine += ' اليوم مضاعف ×2.' }
+  if (P.gold) { pay *= 3; bonusLine += ' ورقة شرف ×3!' ; award('gold') }
   S.money += pay; S.doneToday++; S.totalPapers++;
   S.energy = clamp(S.energy - 9, 0, 100);
   const avgErr = errSum / P.qs.length;
@@ -791,12 +838,18 @@ function finishPaper(timedOut) {
   P.qs.forEach(it => { if (it.given !== -1) { bsum += it.given - it.ans.trueMark; bn++ } });
   if (bn) { S.bias.push(bsum / bn); if (S.bias.length > 8) S.bias.shift() }
   save();
+  if (S.totalPapers === 1) award('first');
+  if (S.totalPapers >= 10) award('ten');
+  if (S.totalPapers >= 50) award('fifty');
+  if (S.totalPapers >= 100) award('hundred');
+  if (pacc >= 100) award('perfect');
+  if (S.day >= 7) award('week');
   if (pacc >= 90) sGood(); else if (pacc < 50) sBad();
   setTimeout(() => {
     modal(`
       <h3>${timedOut ? 'الوقت خلص والورقة اتسحبت منك' : 'الورقة اتختمت واتسلمت'}</h3>
       ${rows}
-      <p>دقتك في الورقة دي: <b>${pacc}%</b> — بدل التصحيح: <b>${pay} جنيه</b>${pay > 12 ? ' (فيه حافز دقة)' : ''}</p>
+      <p>دقتك في الورقة دي: <b>${pacc}%</b> — بدل التصحيح: <b>${pay} جنيه</b>${bonusLine}</p>
       <button class="btn" onclick="closeModal();afterPaper()">تمام</button>`);
   }, timedOut ? 400 : 700);
 }
@@ -849,8 +902,12 @@ function endDay() {
     <div class="sum-row"><span>فلوسك دلوقتي</span><b>${S.money} جنيه</b></div>
     <div class="sum-row"><span>رتبتك</span><b>${rank().n}</b></div>
     <div class="sum-row"><span>تنبيهات</span><b class="${S.warns ? 'dn' : 'up'}">${S.warns} / 3</b></div>`;
+  const head = S.warns > 0
+    ? 'الكنترول: تنبيه رسمي لمصحح في لجنة التصحيح بعد مراجعة عشوائية'
+    : Math.round(today) >= 85 ? 'مصحح مجتهد يخطف أنظار المراقبة بدقة عالية في التصحيح'
+    : 'أعمال التصحيح تسير بانتظام والنتيجة في موعدها';
   $('#s-day').textContent = S.day;
-  $('#s-rows').innerHTML = rows + reviewMsg;
+  $('#s-rows').innerHTML = `<p style="font-size:13px;color:#9aa3c7;border-inline-start:3px solid #f1c40f;padding-inline-start:10px;margin-bottom:10px">جرنان اللجنة: ${head}</p>` + rows + reviewMsg;
   show('#scr-summary');
   addReactivePosts();
 }
@@ -862,7 +919,7 @@ function gameOver() {
 }
 function restart() {
   const keep = { bestDay: S.bestDay, bestMoney: S.bestMoney, followers: S.followers, myPosts: [], feed: [], notifs: [], feedDay: 0 };
-  S = Object.assign(JSON.parse(JSON.stringify(DEF)), keep); save();
+  S = Object.assign(JSON.parse(JSON.stringify(DEF)), keep); save(); award('comeback');
   renderDay(); show('#scr-day');
 }
 
@@ -952,6 +1009,7 @@ function renderSocial() {
   const av = $('#me-avatar'); av.style.background = '#5ea0ff'; av.textContent = 'م';
   const av2 = $('#me-avatar2'); av2.style.background = '#5ea0ff'; av2.textContent = 'م';
   $('#me-followers').textContent = S.followers;
+  if (S.followers >= 100) award('viral');
   $('#me-posts').textContent = S.myPosts.length;
   renderFeed(); renderNotifs(); renderMine();
   S.seenNotif = S.notifs.length; save(); refreshDots();
@@ -1013,7 +1071,8 @@ function bind() {
   $('#btn-continue').onclick = () => { renderDay(); show('#scr-day') };
   $('#btn-home').onclick = () => { save(); homeScreen() };
   $('#btn-paper').onclick = () => { if (S.doneToday >= quotaOf()) endDay(); else startPaper() };
-  $('#btn-coffee').onclick = () => { if (S.coffee > 0 && S.energy < 100) { S.coffee--; S.energy = clamp(S.energy + 30, 0, 100); beep(400, .1); save(); renderDay() } };
+  let coffeeCount = 0;
+  $('#btn-coffee').onclick = () => { if (S.coffee > 0 && S.energy < 100) { S.coffee--; coffeeCount++; S.energy = clamp(S.energy + 30, 0, 100); beep(400, .1); save(); if (coffeeCount >= 10) award('coffee'); renderDay() } };
   $('#btn-phone').onclick = () => { renderSocial(); show('#scr-phone') };
   $('#pb-phone').onclick = () => { clearInterval(timerIv); renderSocial(); show('#scr-phone'); window._backToPaper = true };
   $('#phone-close').onclick = () => { if (window._backToPaper) { window._backToPaper = false; resumeTimer(); show('#scr-paper') } else { renderDay(); show('#scr-day') } };
@@ -1053,7 +1112,21 @@ function homeScreen() {
   const has = S.day > 1 || S.doneToday > 0 || S.money > 0;
   $('#btn-continue').classList.toggle('hidden', !has);
   $('#cont-day').textContent = S.day;
-  $('#home-best').textContent = S.bestDay ? `أحسن وصول: يوم ${S.bestDay} — أكبر فلوس: ${S.bestMoney} جنيه` : '';
+  const acc = careerAcc();
+  $('#home-best').innerHTML = (S.bestDay ? `أحسن وصول: يوم ${S.bestDay} — أكبر فلوس: ${S.bestMoney} جنيه<br>` : '')
+    + `أوراق اتصححت: ${S.totalPapers}${acc !== null ? ' — دقتك: ' + acc + '%' : ''}`
+    + `<div class="ach-wrap">${ACHS.map(a => `<span class="ach${(S.ach || []).includes(a.id) ? ' got' : ''}">${a.n}</span>`).join('')}</div>`;
+  const lg = $('.home-logo');
+  if (lg && !lg._eggBound) {
+    lg._eggBound = 1; let taps = 0;
+    lg.onclick = () => {
+      taps++;
+      if (taps === 7) {
+        if (!S.eggs.logo) { S.eggs.logo = 1; S.money += 50; save(); award('secret'); }
+        modal(`<h3>لقيته!</h3><p>السر اللي في اللوجو: مكافأة من رئيس الكنترول على الشغل النضيف، <b>50 جنيه</b> حطها في جيبك.</p><p>واللعبة دي اتعملت مخصوص ليك يا أحمد. من غيرك مكنش فيه كنترول أصلاً.</p><button class="btn" onclick="closeModal()">تمام</button>`);
+      } else if (taps >= 4) toast('حاسس إنك بتدوس كتير... كمّل (' + taps + '/7)');
+    };
+  }
   $('#btn-start').textContent = has ? 'ابدأ من الأول (بيمسح التقدم)' : 'ابدأ الشغل';
   show('#scr-home');
 }
