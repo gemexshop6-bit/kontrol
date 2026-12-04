@@ -1039,7 +1039,7 @@ function bind() {
   $('#compose-send').onclick = () => {
     const v = $('#compose-input').value.trim(); if (!v) return;
     const p = post('me', v.replace(/</g, '&lt;'), { likes: 0, mine: 1, cmts: [] });
-    S.myPosts.unshift(p); $('#compose-input').value = '';
+    S.myPosts.unshift(p); S.feed.unshift(p); $('#compose-input').value = '';
     S.notifs.push({ txt: 'بوستك اتنشر على صدى', t: S.day }); save();
     renderSocial(); sGood(); myPostReacts(p);
   };
